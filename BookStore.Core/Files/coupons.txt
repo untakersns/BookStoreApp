@@ -1,0 +1,5 @@
+Coup1;3%
+Coup2;3%
+Coup3;30
+Coup4;15
+Coup5;5
