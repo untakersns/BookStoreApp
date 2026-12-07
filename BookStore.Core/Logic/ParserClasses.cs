@@ -30,13 +30,24 @@ namespace bookStore.Logic
 
                 if (fields.Length < 4) continue;
 
-                if (int.TryParse(fields[0].Trim(), out int id) && fields[1].Trim() != "" && fields[2].Trim() != "" && decimal.TryParse(fields[3], out decimal cost))
+                if (int.TryParse(fields[0].Trim(), out int id) &&
+                    fields[1].Trim() != "" &&
+                    fields[2].Trim() != "" &&
+                    decimal.TryParse(fields[3], out decimal cost) &&
+                    fields[4].Trim() != "" &&
+                    int.TryParse(fields[5], out int remaining) &&
+                    fields[6].Trim() != "" &&
+                    fields[7].Trim() != "")
                 {
                     books.Add(new Book(
                         id,
                         fields[1].Trim(),
                         fields[2].Trim(),
-                        cost
+                        cost,
+                        fields[4],
+                        remaining,
+                        fields[6],
+                        fields[7]
                         ));
                 }
                 else continue;
