@@ -38,7 +38,36 @@ namespace BookStore.UI
             labelPrice.Text = selectedBook.Price.ToString();
             labelRemaining.Text = selectedBook.Remaining.ToString();
             textBoxAnnotation.Text = selectedBook.Annotation;
-            pictureBoxCover.Image = Image.FromFile($"Files/Covers/{selectedBook.CoverFileName}");
+            LoadBookCover(selectedBook);
+        }
+
+        private void LoadBookCover(Book selectedBook)
+        {
+            string coverPath = Path.Combine(
+                AppContext.BaseDirectory,
+                "Files",
+                "Covers",
+                selectedBook.CoverFileName
+            );
+
+            if (!File.Exists(coverPath))
+            {
+                coverPath = Path.Combine(
+                    AppContext.BaseDirectory,
+                    "Files",
+                    "Covers",
+                    "no_cover.jpg"
+                );
+            }
+
+            pictureBoxCover.Image?.Dispose();
+            pictureBoxCover.Image = null;
+
+            if (File.Exists(coverPath))
+            {
+                using Image sourceImage = Image.FromFile(coverPath);
+                pictureBoxCover.Image = new Bitmap(sourceImage);
+            }
         }
     }
 }
