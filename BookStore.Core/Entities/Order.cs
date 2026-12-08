@@ -4,53 +4,30 @@ using System.Linq;
 
 namespace BookStore.Core.Entities
 {
-    public class Order
+    public class Order(
+        Cart cart,
+        Delivery delivery,
+        IDiscount discountStrategy,
+        decimal? salesCardPercent,
+        decimal? couponPercent,
+        IEnumerable<decimal> amountDiscounts,
+        string discountDescription)
     {
-        public WishList WishList { get; }
-        public Delivery Delivery { get; }
+        public Cart Cart { get; } = cart;
+        public Delivery Delivery { get; } = delivery;
 
-        public IDiscount DiscountStrategy { get; }
+        public IDiscount DiscountStrategy { get; } = discountStrategy;
 
-        private readonly decimal? salesCardPercent;
-        private readonly decimal? couponPercent;
-        private readonly List<decimal> amountDiscounts;
-        private readonly string discountDescription;
-
-        public Order(
-            WishList wishList,
-            Delivery delivery,
-            IDiscount discountStrategy,
-            decimal? salesCardPercent,
-            decimal? couponPercent,
-            IEnumerable<decimal> amountDiscounts,
-            string discountDescription)
-        {
-            WishList = wishList;
-            Delivery = delivery;
-            DiscountStrategy = discountStrategy;
-
-            this.salesCardPercent = salesCardPercent;
-            this.couponPercent = couponPercent;
-            this.amountDiscounts = amountDiscounts?.ToList() ?? [];
-
-            this.discountDescription =
+        private readonly decimal? salesCardPercent = salesCardPercent;
+        private readonly decimal? couponPercent = couponPercent;
+        private readonly List<decimal> amountDiscounts = amountDiscounts?.ToList() ?? [];
+        private readonly string discountDescription =
                 string.IsNullOrWhiteSpace(discountDescription)
                     ? "Без скидки"
                     : discountDescription;
-        }
-
-        private static decimal CalculateCost(List<Book> wishList)
-        {
-            decimal fullPrice = 0m;
-
-            foreach (Book book in wishList)
-                fullPrice += book.Price;
-
-            return fullPrice;
-        }
 
         public decimal BooksCost =>
-            CalculateCost(WishList.wishList!);
+            Cart.GetTotalCost();
 
         // Применение всех выбранных скидок.
         private decimal CalculateDiscountedPrice()
@@ -83,7 +60,7 @@ namespace BookStore.Core.Entities
 
         public override string ToString()
         {
-            return $"{string.Join('\n', WishList.wishList)} \n" +
+            return $"{string.Join('\n', Cart.Items)} \n" +
                    $"{Delivery} \n{Result()} \n";
         }
     }

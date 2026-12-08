@@ -10,25 +10,22 @@ namespace BookStore.Core.Logic
 
         public static string SchetFaktura(Order order)
         {
-            bool isHavingDuplicates = order.WishList.wishList.Count() != order.WishList.wishList.Distinct().Count();
             List<string> books = [];
 
-            foreach (Book book in order.WishList.wishList.Distinct())
+            foreach (CartItem item in order.Cart.Items)
             {
-                if (isHavingDuplicates)
-                {
-                    books.Add($"{book.Name} | {order.WishList.wishList.Count(b => b.Id == book.Id)} шт | {book.Price * order.WishList.wishList.Count(b => b.Id == book.Id)} руб");
-                }
-                else
-                {
-                    books.Add($"{book.Name} | {book.Price} руб");
-                }
+                books.Add(
+                    $"{item.Title} | {item.Quantity} шт | " +
+                    $"{item.TotalPrice} руб"
+                );
             }
+
             return "Информация о заказе: \n\n" +
                 $"{string.Join('\n', books)}\n" +
-                $"Итого: {order.WishList.CalculateWishlist().ToString()}\n" +
-                $"Скидка {order.DiscountDescription} {order.DiscountAmount}\n" + 
-                $"Итого к оплате {order.Result().ToString()}";
+                $"Итого: {order.Cart.GetTotalCost()}\n" +
+                $"Скидка {order.DiscountDescription} " +
+                $"{order.DiscountAmount}\n" +
+                $"Итого к оплате {order.Result()}";
         }
 
         public static bool SchetFakturaLoadInFile(Order order, string path = @"files\SchetFaktura.txt")
