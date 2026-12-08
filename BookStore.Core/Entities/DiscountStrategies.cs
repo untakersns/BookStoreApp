@@ -33,7 +33,7 @@ namespace BookStore.Core.Entities
         }
     }
 
-    internal class DiscountBuilder
+    public class DiscountBuilder
     {
         private SalesCard? salesCard;
         private PercentCoupon? percentCoupon;

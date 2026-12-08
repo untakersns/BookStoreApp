@@ -4,9 +4,9 @@ using System.Collections.Generic;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace bookStore.Logic
+namespace BookStore.Core.Logic
 {
-    internal class FileLoadCatalog(string filePath)
+    public class FileLoadCatalog(string filePath)
     {
         private string FilePath { get; set; } = filePath;
 
@@ -28,7 +28,7 @@ namespace bookStore.Logic
             {
                 string[] fields = line.Split(';');
 
-                if (fields.Length < 4) continue;
+                if (fields.Length < 7) continue;
 
                 if (int.TryParse(fields[0].Trim(), out int id) &&
                     fields[1].Trim() != "" &&
@@ -57,10 +57,11 @@ namespace bookStore.Logic
         }
     }
 
-    internal class FileCardStore(string filePath)
+    public class FileCardStore(string filePath)
     {
         private string FilePath { get; set; } = filePath;
         public List<SalesCard> salesCards { get; set; } = [];
+
 
         public void FillCards()
         {
@@ -99,7 +100,7 @@ namespace bookStore.Logic
 
     }
 
-    internal class FileCouponStore(string filePath)
+    public class FileCouponStore(string filePath)
     {
         private string FilePath { get; set; } = filePath;
         public List<AmountCoupon> amountCoupons { get; set; } = [];

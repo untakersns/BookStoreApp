@@ -3,9 +3,9 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace bookStore.Logic
+namespace BookStore.Core.Logic
 {
-    internal class Order_Formatting
+    public class Order_Formatting
     {
 
         public static string SchetFaktura(Order order)

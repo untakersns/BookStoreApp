@@ -1,8 +1,8 @@
 ﻿using BookStore.Core.Entities;
 
-namespace bookStore.Logic
+namespace BookStore.Core.Logic
 {
-    internal class DiscountFabric(
+    public class DiscountFabric(
         DiscountBuilder discountBuilder,
         FileCouponStore couponStore)
     {

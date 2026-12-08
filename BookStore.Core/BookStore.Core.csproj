@@ -7,11 +7,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-	  <Content Update="Files\books.txt">
+	  <None Update="Files\books.txt">
 		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-	  </Content>
-	<Content Update="Files\Covers\**\*">
+	  </None>
+	<None Update="Files\Covers\**\*">
 		<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-	</Content>
+	</None>
   </ItemGroup>
 </Project>

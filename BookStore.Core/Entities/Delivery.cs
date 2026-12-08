@@ -4,9 +4,9 @@ namespace BookStore.Core.Entities
 {
     public abstract class Delivery(string address, string phoneNumber, string email)
     {
-        private string Address { get; set; } = address;
-        public string PhoneNumber { get; } = phoneNumber;
-        private string Email { get; set; } = email;
+        private string Address { get; set; } = address ?? "Пустой адрес";
+        public string PhoneNumber { get; } = phoneNumber ?? "+000(000)000-00-00";
+        private string Email { get; set; } = email ?? "email@email.com";
         public decimal DeliveryCost => CalculateDeliveryCost();
         public abstract decimal CalculateDeliveryCost();
         public static string TryAddNumber(string input)
