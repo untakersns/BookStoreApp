@@ -29,6 +29,10 @@
         private void InitializeComponent()
         {
             panelCatalog = new Panel();
+            panelSearch = new Panel();
+            btnResetFilters = new Button();
+            cmbGenre = new ComboBox();
+            txtSearch = new TextBox();
             dgvBooks = new DataGridView();
             colId = new DataGridViewTextBoxColumn();
             colName = new DataGridViewTextBoxColumn();
@@ -36,8 +40,12 @@
             colGenre = new DataGridViewTextBoxColumn();
             colPrice = new DataGridViewTextBoxColumn();
             colRemaining = new DataGridViewTextBoxColumn();
+            tabControlMain = new TabControl();
+            tabPageCatalog = new TabPage();
             panelDetails = new Panel();
             groupBoxBook = new GroupBox();
+            btnAddToCart = new Button();
+            numericQuantity = new NumericUpDown();
             textBoxAnnotation = new TextBox();
             labelRemaining = new Label();
             labelPrice = new Label();
@@ -45,28 +53,87 @@
             labelAuthor = new Label();
             labelName = new Label();
             label5 = new Label();
+            label7 = new Label();
             label4 = new Label();
             label3 = new Label();
             label6 = new Label();
             label2 = new Label();
             label1 = new Label();
             pictureBoxCover = new PictureBox();
+            tabPageCart = new TabPage();
+            labelCartTotal = new Label();
+            btnCleanCart = new Button();
+            btnRemoveFromCart = new Button();
+            dgvCart = new DataGridView();
+            colCartID = new DataGridViewTextBoxColumn();
+            colCartTitle = new DataGridViewTextBoxColumn();
+            colCartPrice = new DataGridViewTextBoxColumn();
+            colCartQuantity = new DataGridViewTextBoxColumn();
+            colCartTotal = new DataGridViewTextBoxColumn();
             panelCatalog.SuspendLayout();
+            panelSearch.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvBooks).BeginInit();
+            tabControlMain.SuspendLayout();
+            tabPageCatalog.SuspendLayout();
             panelDetails.SuspendLayout();
             groupBoxBook.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)numericQuantity).BeginInit();
             ((System.ComponentModel.ISupportInitialize)pictureBoxCover).BeginInit();
+            tabPageCart.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvCart).BeginInit();
             SuspendLayout();
             // 
             // panelCatalog
             // 
+            panelCatalog.Controls.Add(panelSearch);
             panelCatalog.Controls.Add(dgvBooks);
             panelCatalog.Dock = DockStyle.Left;
-            panelCatalog.Location = new Point(0, 0);
+            panelCatalog.Location = new Point(3, 3);
             panelCatalog.Name = "panelCatalog";
             panelCatalog.Padding = new Padding(10);
-            panelCatalog.Size = new Size(650, 705);
+            panelCatalog.Size = new Size(650, 667);
             panelCatalog.TabIndex = 0;
+            // 
+            // panelSearch
+            // 
+            panelSearch.Controls.Add(btnResetFilters);
+            panelSearch.Controls.Add(cmbGenre);
+            panelSearch.Controls.Add(txtSearch);
+            panelSearch.Dock = DockStyle.Top;
+            panelSearch.Location = new Point(10, 10);
+            panelSearch.Name = "panelSearch";
+            panelSearch.Padding = new Padding(5);
+            panelSearch.Size = new Size(630, 50);
+            panelSearch.TabIndex = 1;
+            // 
+            // btnResetFilters
+            // 
+            btnResetFilters.Location = new Point(507, 10);
+            btnResetFilters.Name = "btnResetFilters";
+            btnResetFilters.Size = new Size(100, 28);
+            btnResetFilters.TabIndex = 2;
+            btnResetFilters.Text = "Сбросить";
+            btnResetFilters.UseVisualStyleBackColor = true;
+            btnResetFilters.Click += btnResetFilters_Click;
+            // 
+            // cmbGenre
+            // 
+            cmbGenre.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbGenre.FormattingEnabled = true;
+            cmbGenre.Location = new Point(321, 10);
+            cmbGenre.Name = "cmbGenre";
+            cmbGenre.Size = new Size(180, 27);
+            cmbGenre.TabIndex = 1;
+            cmbGenre.SelectedIndexChanged += cmbGenre_SelectedIndexChanged;
+            // 
+            // txtSearch
+            // 
+            txtSearch.Location = new Point(9, 11);
+            txtSearch.Name = "txtSearch";
+            txtSearch.PlaceholderText = "Введите название или автор...";
+            txtSearch.Size = new Size(296, 26);
+            txtSearch.TabIndex = 0;
+            txtSearch.TextChanged += txtSearch_TextChanged;
             // 
             // dgvBooks
             // 
@@ -79,15 +146,14 @@
             dgvBooks.BorderStyle = BorderStyle.Fixed3D;
             dgvBooks.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvBooks.Columns.AddRange(new DataGridViewColumn[] { colId, colName, colAuthor, colGenre, colPrice, colRemaining });
-            dgvBooks.Dock = DockStyle.Fill;
-            dgvBooks.Location = new Point(10, 10);
+            dgvBooks.Location = new Point(10, 67);
             dgvBooks.MultiSelect = false;
             dgvBooks.Name = "dgvBooks";
             dgvBooks.ReadOnly = true;
             dgvBooks.RowHeadersVisible = false;
             dgvBooks.RowHeadersWidth = 49;
             dgvBooks.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvBooks.Size = new Size(630, 685);
+            dgvBooks.Size = new Size(630, 628);
             dgvBooks.TabIndex = 0;
             dgvBooks.SelectionChanged += dgvBooks_SelectionChanged;
             // 
@@ -145,18 +211,43 @@
             colRemaining.Name = "colRemaining";
             colRemaining.ReadOnly = true;
             // 
+            // tabControlMain
+            // 
+            tabControlMain.Controls.Add(tabPageCatalog);
+            tabControlMain.Controls.Add(tabPageCart);
+            tabControlMain.Dock = DockStyle.Fill;
+            tabControlMain.Location = new Point(0, 0);
+            tabControlMain.Name = "tabControlMain";
+            tabControlMain.SelectedIndex = 0;
+            tabControlMain.Size = new Size(1182, 705);
+            tabControlMain.TabIndex = 0;
+            // 
+            // tabPageCatalog
+            // 
+            tabPageCatalog.Controls.Add(panelDetails);
+            tabPageCatalog.Controls.Add(panelCatalog);
+            tabPageCatalog.Location = new Point(4, 28);
+            tabPageCatalog.Name = "tabPageCatalog";
+            tabPageCatalog.Padding = new Padding(3);
+            tabPageCatalog.Size = new Size(1174, 673);
+            tabPageCatalog.TabIndex = 0;
+            tabPageCatalog.Text = "Каталог";
+            tabPageCatalog.UseVisualStyleBackColor = true;
+            // 
             // panelDetails
             // 
             panelDetails.Controls.Add(groupBoxBook);
             panelDetails.Dock = DockStyle.Fill;
-            panelDetails.Location = new Point(650, 0);
+            panelDetails.Location = new Point(653, 3);
             panelDetails.Name = "panelDetails";
             panelDetails.Padding = new Padding(15);
-            panelDetails.Size = new Size(532, 705);
+            panelDetails.Size = new Size(518, 667);
             panelDetails.TabIndex = 1;
             // 
             // groupBoxBook
             // 
+            groupBoxBook.Controls.Add(btnAddToCart);
+            groupBoxBook.Controls.Add(numericQuantity);
             groupBoxBook.Controls.Add(textBoxAnnotation);
             groupBoxBook.Controls.Add(labelRemaining);
             groupBoxBook.Controls.Add(labelPrice);
@@ -164,6 +255,7 @@
             groupBoxBook.Controls.Add(labelAuthor);
             groupBoxBook.Controls.Add(labelName);
             groupBoxBook.Controls.Add(label5);
+            groupBoxBook.Controls.Add(label7);
             groupBoxBook.Controls.Add(label4);
             groupBoxBook.Controls.Add(label3);
             groupBoxBook.Controls.Add(label6);
@@ -173,19 +265,39 @@
             groupBoxBook.Dock = DockStyle.Fill;
             groupBoxBook.Location = new Point(15, 15);
             groupBoxBook.Name = "groupBoxBook";
-            groupBoxBook.Size = new Size(502, 675);
+            groupBoxBook.Size = new Size(488, 637);
             groupBoxBook.TabIndex = 0;
             groupBoxBook.TabStop = false;
             groupBoxBook.Text = "Информация о книге";
             // 
+            // btnAddToCart
+            // 
+            btnAddToCart.Location = new Point(13, 310);
+            btnAddToCart.Name = "btnAddToCart";
+            btnAddToCart.Size = new Size(208, 44);
+            btnAddToCart.TabIndex = 8;
+            btnAddToCart.Text = "Добавить в корзину";
+            btnAddToCart.UseVisualStyleBackColor = true;
+            btnAddToCart.Click += btnAddToCart_Click;
+            // 
+            // numericQuantity
+            // 
+            numericQuantity.Location = new Point(241, 328);
+            numericQuantity.Maximum = new decimal(new int[] { 1, 0, 0, 0 });
+            numericQuantity.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            numericQuantity.Name = "numericQuantity";
+            numericQuantity.Size = new Size(144, 26);
+            numericQuantity.TabIndex = 7;
+            numericQuantity.Value = new decimal(new int[] { 1, 0, 0, 0 });
+            // 
             // textBoxAnnotation
             // 
-            textBoxAnnotation.Location = new Point(13, 344);
+            textBoxAnnotation.Location = new Point(3, 399);
             textBoxAnnotation.Multiline = true;
             textBoxAnnotation.Name = "textBoxAnnotation";
             textBoxAnnotation.ReadOnly = true;
             textBoxAnnotation.ScrollBars = ScrollBars.Vertical;
-            textBoxAnnotation.Size = new Size(483, 325);
+            textBoxAnnotation.Size = new Size(482, 243);
             textBoxAnnotation.TabIndex = 6;
             // 
             // labelRemaining
@@ -230,11 +342,19 @@
             // 
             // label5
             // 
-            label5.Location = new Point(13, 310);
+            label5.Location = new Point(0, 371);
             label5.Name = "label5";
-            label5.Size = new Size(103, 24);
+            label5.Size = new Size(103, 22);
             label5.TabIndex = 4;
             label5.Text = "Аннотация:";
+            // 
+            // label7
+            // 
+            label7.Location = new Point(241, 301);
+            label7.Name = "label7";
+            label7.Size = new Size(104, 24);
+            label7.TabIndex = 4;
+            label7.Text = "Количество:";
             // 
             // label4
             // 
@@ -286,51 +406,181 @@
             pictureBoxCover.TabIndex = 0;
             pictureBoxCover.TabStop = false;
             // 
+            // tabPageCart
+            // 
+            tabPageCart.Controls.Add(labelCartTotal);
+            tabPageCart.Controls.Add(btnCleanCart);
+            tabPageCart.Controls.Add(btnRemoveFromCart);
+            tabPageCart.Controls.Add(dgvCart);
+            tabPageCart.Location = new Point(4, 28);
+            tabPageCart.Name = "tabPageCart";
+            tabPageCart.Padding = new Padding(3);
+            tabPageCart.Size = new Size(1174, 673);
+            tabPageCart.TabIndex = 1;
+            tabPageCart.Text = "Корзина";
+            tabPageCart.UseVisualStyleBackColor = true;
+            // 
+            // labelCartTotal
+            // 
+            labelCartTotal.Font = new Font("Segoe UI", 12F);
+            labelCartTotal.Location = new Point(865, 431);
+            labelCartTotal.Name = "labelCartTotal";
+            labelCartTotal.Size = new Size(301, 38);
+            labelCartTotal.TabIndex = 2;
+            labelCartTotal.Text = "Итого: 0.00 руб.";
+            // 
+            // btnCleanCart
+            // 
+            btnCleanCart.Location = new Point(441, 421);
+            btnCleanCart.Name = "btnCleanCart";
+            btnCleanCart.Size = new Size(235, 48);
+            btnCleanCart.TabIndex = 1;
+            btnCleanCart.Text = "Очистить корзину";
+            btnCleanCart.UseVisualStyleBackColor = true;
+            btnCleanCart.Click += btnCleanCart_Click;
+            // 
+            // btnRemoveFromCart
+            // 
+            btnRemoveFromCart.Location = new Point(19, 421);
+            btnRemoveFromCart.Name = "btnRemoveFromCart";
+            btnRemoveFromCart.Size = new Size(235, 48);
+            btnRemoveFromCart.TabIndex = 1;
+            btnRemoveFromCart.Text = "Удалить выбранную книгу";
+            btnRemoveFromCart.UseVisualStyleBackColor = true;
+            btnRemoveFromCart.Click += btnRemoveFromCart_Click;
+            // 
+            // dgvCart
+            // 
+            dgvCart.AllowUserToAddRows = false;
+            dgvCart.AllowUserToDeleteRows = false;
+            dgvCart.AllowUserToResizeColumns = false;
+            dgvCart.AllowUserToResizeRows = false;
+            dgvCart.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvCart.BackgroundColor = Color.White;
+            dgvCart.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvCart.Columns.AddRange(new DataGridViewColumn[] { colCartID, colCartTitle, colCartPrice, colCartQuantity, colCartTotal });
+            dgvCart.Dock = DockStyle.Top;
+            dgvCart.Location = new Point(3, 3);
+            dgvCart.MultiSelect = false;
+            dgvCart.Name = "dgvCart";
+            dgvCart.ReadOnly = true;
+            dgvCart.RowHeadersVisible = false;
+            dgvCart.RowHeadersWidth = 49;
+            dgvCart.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvCart.Size = new Size(1168, 400);
+            dgvCart.TabIndex = 0;
+            dgvCart.SelectionChanged += dgvCart_SelectionChanged;
+            // 
+            // colCartID
+            // 
+            colCartID.DataPropertyName = "BookId";
+            colCartID.HeaderText = "ID";
+            colCartID.MinimumWidth = 6;
+            colCartID.Name = "colCartID";
+            colCartID.ReadOnly = true;
+            // 
+            // colCartTitle
+            // 
+            colCartTitle.DataPropertyName = "Title";
+            colCartTitle.HeaderText = "Название";
+            colCartTitle.MinimumWidth = 6;
+            colCartTitle.Name = "colCartTitle";
+            colCartTitle.ReadOnly = true;
+            // 
+            // colCartPrice
+            // 
+            colCartPrice.DataPropertyName = "Price";
+            colCartPrice.HeaderText = "Цена";
+            colCartPrice.MinimumWidth = 6;
+            colCartPrice.Name = "colCartPrice";
+            colCartPrice.ReadOnly = true;
+            // 
+            // colCartQuantity
+            // 
+            colCartQuantity.DataPropertyName = "Quantity";
+            colCartQuantity.HeaderText = "Количество";
+            colCartQuantity.MinimumWidth = 6;
+            colCartQuantity.Name = "colCartQuantity";
+            colCartQuantity.ReadOnly = true;
+            // 
+            // colCartTotal
+            // 
+            colCartTotal.DataPropertyName = "TotalPrice";
+            colCartTotal.HeaderText = "Стоимость";
+            colCartTotal.MinimumWidth = 6;
+            colCartTotal.Name = "colCartTotal";
+            colCartTotal.ReadOnly = true;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 19F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1182, 705);
-            Controls.Add(panelDetails);
-            Controls.Add(panelCatalog);
+            Controls.Add(tabControlMain);
             MaximumSize = new Size(1200, 750);
             MinimumSize = new Size(1000, 650);
             Name = "Form1";
             Text = "BookStore";
             Load += Form1_Load;
             panelCatalog.ResumeLayout(false);
+            panelSearch.ResumeLayout(false);
+            panelSearch.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)dgvBooks).EndInit();
+            tabControlMain.ResumeLayout(false);
+            tabPageCatalog.ResumeLayout(false);
             panelDetails.ResumeLayout(false);
             groupBoxBook.ResumeLayout(false);
             groupBoxBook.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)numericQuantity).EndInit();
             ((System.ComponentModel.ISupportInitialize)pictureBoxCover).EndInit();
+            tabPageCart.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dgvCart).EndInit();
             ResumeLayout(false);
         }
 
         #endregion
 
         private Panel panelCatalog;
-        private Panel panelDetails;
         private DataGridView dgvBooks;
-        private GroupBox groupBoxBook;
-        private PictureBox pictureBoxCover;
-        private Label label1;
-        private Label label2;
-        private Label label3;
-        private Label label4;
-        private Label labelName;
-        private Label labelAuthor;
-        private Label labelRemaining;
-        private Label labelPrice;
-        private Label label5;
-        private TextBox textBoxAnnotation;
-        private Label label6;
-        private Label labelGenre;
         private DataGridViewTextBoxColumn colId;
         private DataGridViewTextBoxColumn colName;
         private DataGridViewTextBoxColumn colAuthor;
         private DataGridViewTextBoxColumn colGenre;
         private DataGridViewTextBoxColumn colPrice;
         private DataGridViewTextBoxColumn colRemaining;
+        private Panel panelSearch;
+        private TextBox txtSearch;
+        private ComboBox cmbGenre;
+        private Button btnResetFilters;
+        private TabControl tabControlMain;
+        private TabPage tabPageCatalog;
+        private TabPage tabPageCart;
+        private Panel panelDetails;
+        private GroupBox groupBoxBook;
+        private TextBox textBoxAnnotation;
+        private Label labelRemaining;
+        private Label labelPrice;
+        private Label labelGenre;
+        private Label labelAuthor;
+        private Label labelName;
+        private Label label5;
+        private Label label4;
+        private Label label3;
+        private Label label6;
+        private Label label2;
+        private Label label1;
+        private PictureBox pictureBoxCover;
+        private Label label7;
+        private NumericUpDown numericQuantity;
+        private Button btnAddToCart;
+        private DataGridView dgvCart;
+        private DataGridViewTextBoxColumn colCartID;
+        private DataGridViewTextBoxColumn colCartTitle;
+        private DataGridViewTextBoxColumn colCartPrice;
+        private DataGridViewTextBoxColumn colCartQuantity;
+        private DataGridViewTextBoxColumn colCartTotal;
+        private Button btnRemoveFromCart;
+        private Button btnCleanCart;
+        private Label labelCartTotal;
     }
 }

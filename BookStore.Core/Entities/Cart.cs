@@ -6,7 +6,7 @@ namespace BookStore.Core.Entities
 {
     public class Cart
     {
-        public readonly List<CartItem> _items;
+        private readonly List<CartItem> _items;
         public IReadOnlyList<CartItem> Items => _items.AsReadOnly();
 
         public Cart()

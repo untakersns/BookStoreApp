@@ -1,20 +1,32 @@
 using BookStore.Core.Entities;
 using BookStore.Core.Logic;
+using System.Security.Cryptography;
 
 namespace BookStore.UI
 {
     public partial class Form1 : Form
     {
-        public List<Book> books = [];
+        private List<Book> books = [];
+        private readonly Cart cart = new();
+        private readonly BindingSource cartBindingSource = [];
+        private readonly BindingSource booksBindingSource = [];
         public Form1()
         {
             InitializeComponent();
 
             dgvBooks.AutoGenerateColumns = false;
 
-            Load += Form1_Load;
+            dgvCart.AutoGenerateColumns = false;
+            dgvCart.DataSource = cartBindingSource;
 
-            dgvBooks.SelectionChanged += dgvBooks_SelectionChanged;
+            Load += Form1_Load!;
+
+            dgvBooks.SelectionChanged += dgvBooks_SelectionChanged!;
+
+            txtSearch.TextChanged += txtSearch_TextChanged!;
+            cmbGenre.SelectedIndexChanged += cmbGenre_SelectedIndexChanged!;
+            btnResetFilters.Click += btnResetFilters_Click!;
+            dgvCart.SelectionChanged += dgvCart_SelectionChanged!;
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -24,13 +36,35 @@ namespace BookStore.UI
             FileLoadCatalog loader = new(filePath);
 
             books = loader.LoadAll();
-            dgvBooks.DataSource = books;
+            booksBindingSource.DataSource = books;
+            dgvBooks.DataSource = booksBindingSource;
+
+            cmbGenre.Items.Clear();
+            cmbGenre.Items.Add("Все жанры");
+
+            var genres = books
+                .Select(book => book.Genre)
+                .Distinct()
+                .OrderBy(genre => genre);
+
+            foreach (string genre in genres)
+            {
+                cmbGenre.Items.Add(genre);
+            }
+
+            cmbGenre.SelectedIndex = 0;
+
+            RefreshCart();
         }
 
         private void dgvBooks_SelectionChanged(object sender, EventArgs e)
         {
             if (dgvBooks.CurrentRow?.DataBoundItem is not Book selectedBook)
+            {
+                btnAddToCart.Enabled = false;
+                numericQuantity.Enabled = false;
                 return;
+            }
 
             labelName.Text = selectedBook.Name;
             labelAuthor.Text = selectedBook.Author;
@@ -39,6 +73,8 @@ namespace BookStore.UI
             labelRemaining.Text = selectedBook.Remaining.ToString();
             textBoxAnnotation.Text = selectedBook.Annotation;
             LoadBookCover(selectedBook);
+
+            UpdateQuantity(selectedBook);
         }
 
         private void LoadBookCover(Book selectedBook)
@@ -68,6 +104,143 @@ namespace BookStore.UI
                 using Image sourceImage = Image.FromFile(coverPath);
                 pictureBoxCover.Image = new Bitmap(sourceImage);
             }
+        }
+
+        private void btnResetFilters_Click(object sender, EventArgs e)
+        {
+            txtSearch.Clear();
+            cmbGenre.SelectedIndex = 0;
+
+            FilterBooks();
+        }
+
+        private void txtSearch_TextChanged(object sender, EventArgs e)
+        {
+            FilterBooks();
+        }
+
+        private void cmbGenre_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            FilterBooks();
+        }
+
+        private void FilterBooks()
+        {
+            string serachText = txtSearch.Text.Trim();
+
+            string selectedGenre = cmbGenre.SelectedItem?.ToString() ?? "Все жанры";
+
+            var filteredBooks = books.Where(book =>
+                (string.IsNullOrWhiteSpace(serachText) ||
+                book.Name.Contains(serachText, StringComparison.OrdinalIgnoreCase) ||
+                book.Author.Contains(serachText, StringComparison.OrdinalIgnoreCase)) &&
+                (selectedGenre == "Все жанры" ||
+                book.Genre == selectedGenre)
+            )
+            .ToList();
+
+            booksBindingSource.DataSource = filteredBooks;
+        }
+
+        private void RefreshCart()
+        {
+            cartBindingSource.DataSource = cart.Items.ToList();
+
+            cartBindingSource.ResetBindings(false);
+
+            labelCartTotal.Text = $"Итого: {cart.GetTotalCost():F2} руб.";
+
+            btnRemoveFromCart.Enabled = dgvCart.CurrentRow != null;
+        }
+
+        private void UpdateQuantity(Book selectedBook)
+        {
+            int cartQuantity = cart.GetBookQuantity(selectedBook.Id);
+
+            int availableQuantity = selectedBook.Remaining - cartQuantity;
+
+            numericQuantity.Minimum = 1;
+            numericQuantity.Maximum = Math.Max(1, availableQuantity);
+
+            if (numericQuantity.Value > numericQuantity.Maximum)
+                numericQuantity.Value = numericQuantity.Maximum;
+
+            btnAddToCart.Enabled = availableQuantity > 0;
+            numericQuantity.Enabled = availableQuantity > 0;
+        }
+
+        private void btnAddToCart_Click(object sender, EventArgs e)
+        {
+            if (dgvBooks.CurrentRow?.DataBoundItem is not Book selectedBook)
+                return;
+
+            int quantity = (int)numericQuantity.Value;
+
+            bool result = cart.AddBook(selectedBook, quantity);
+
+            if (!result)
+            {
+                MessageBox.Show(
+                    $"Не удалось добавить книгу {selectedBook.Name} в корзину. Проверьте количество доступных книг.",
+                    "Ошибка",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
+                UpdateQuantity(selectedBook);
+                return;
+            }
+
+            RefreshCart();
+
+            UpdateQuantity(selectedBook);
+
+            MessageBox.Show(
+                $"Книга {selectedBook.Name} успешно добавлена в корзину.",
+                "Успех",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
+
+        private void btnRemoveFromCart_Click(object sender, EventArgs e)
+        {
+            if (dgvCart.CurrentRow?.DataBoundItem is not CartItem selectedItem)
+                return;
+
+            cart.RemoveBook(selectedItem.BookId);
+
+            RefreshCart();
+
+            if (dgvBooks.CurrentRow?.DataBoundItem is Book selectedBook)
+            {
+                UpdateQuantity(selectedBook);
+            }
+        }
+
+        private void btnCleanCart_Click(object sender, EventArgs e)
+        {
+            if (cart.Items.Count == 0)
+                return;
+
+            DialogResult result = MessageBox.Show(
+                "Вы действительно хотите очистить корзину?",
+                "Очистка корзины",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (result != DialogResult.Yes)
+                return;
+
+            cart.Clear();
+
+            RefreshCart();
+
+            if (dgvBooks.CurrentRow?.DataBoundItem is Book selectedBook)
+                UpdateQuantity(selectedBook);
+        }
+
+        private void dgvCart_SelectionChanged(object sender, EventArgs e)
+        {
+            btnRemoveFromCart.Enabled = dgvCart.CurrentRow != null;
         }
     }
 }
