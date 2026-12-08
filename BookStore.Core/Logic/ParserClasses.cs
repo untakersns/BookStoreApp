@@ -26,9 +26,9 @@ namespace BookStore.Core.Logic
 
             foreach (var line in lines)
             {
-                string[] fields = line.Split(';');
+                string[] fields = line.Split(';', 8);
 
-                if (fields.Length < 7) continue;
+                if (fields.Length < 8) continue;
 
                 if (int.TryParse(fields[0].Trim(), out int id) &&
                     fields[1].Trim() != "" &&
