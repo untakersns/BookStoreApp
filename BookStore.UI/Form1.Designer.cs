@@ -155,6 +155,7 @@
             dgvBooks.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvBooks.Size = new Size(630, 628);
             dgvBooks.TabIndex = 0;
+            dgvBooks.ColumnHeaderMouseClick += dgvBooks_ColumnHeaderMouseClick;
             dgvBooks.SelectionChanged += dgvBooks_SelectionChanged;
             // 
             // colId
@@ -469,6 +470,7 @@
             dgvCart.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvCart.Size = new Size(1168, 400);
             dgvCart.TabIndex = 0;
+            dgvCart.ColumnHeaderMouseClick += dgvCart_ColumnHeaderMouseClick;
             dgvCart.SelectionChanged += dgvCart_SelectionChanged;
             // 
             // colCartID

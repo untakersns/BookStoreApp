@@ -1,5 +1,6 @@
 using BookStore.Core.Entities;
 using BookStore.Core.Logic;
+using System.Collections;
 using System.Security.Cryptography;
 
 namespace BookStore.UI
@@ -10,6 +11,8 @@ namespace BookStore.UI
         private readonly Cart cart = new();
         private readonly BindingSource cartBindingSource = [];
         private readonly BindingSource booksBindingSource = [];
+        private bool booksAscending = true;
+        private bool cartAscending = true;
         public Form1()
         {
             InitializeComponent();
@@ -24,11 +27,23 @@ namespace BookStore.UI
             dgvBooks.SelectionChanged += dgvBooks_SelectionChanged!;
 
             txtSearch.TextChanged += txtSearch_TextChanged!;
+            
             cmbGenre.SelectedIndexChanged += cmbGenre_SelectedIndexChanged!;
+            
             btnResetFilters.Click += btnResetFilters_Click!;
-            dgvCart.SelectionChanged += dgvCart_SelectionChanged!;
-        }
 
+            dgvCart.SelectionChanged += dgvCart_SelectionChanged!;
+
+            foreach(DataGridViewColumn column in dgvBooks.Columns)
+            {
+                column.SortMode = DataGridViewColumnSortMode.Programmatic;
+            }
+            
+            foreach (DataGridViewColumn column in dgvCart.Columns)
+            {
+                column.SortMode = DataGridViewColumnSortMode.Programmatic;
+            }
+        }
         private void Form1_Load(object sender, EventArgs e)
         {
             string filePath = Path.Combine(AppContext.BaseDirectory, "Files", "books.txt");
@@ -241,6 +256,81 @@ namespace BookStore.UI
         private void dgvCart_SelectionChanged(object sender, EventArgs e)
         {
             btnRemoveFromCart.Enabled = dgvCart.CurrentRow != null;
+        }
+
+        private void dgvBooks_ColumnHeaderMouseClick(object? sender, DataGridViewCellMouseEventArgs e)
+        {
+            string property = dgvBooks.Columns[e.ColumnIndex].DataPropertyName;
+
+            if (booksAscending)
+            {
+                books = books.OrderBy(b =>
+                property switch
+                {
+                    "Id" => (object)b.Id,
+                    "Name" => b.Name,
+                    "Author" => b.Author,
+                    "Genre" => b.Genre,
+                    "Price" => b.Price,
+                    "Remaining" => b.Remaining,
+                    _ => null
+                }).ToList();
+            }
+            else
+            {
+                books = books.OrderByDescending(b =>
+                property switch
+                {
+                    "Id" => (object)b.Id,
+                    "Name" => b.Name,
+                    "Author" => b.Author,
+                    "Genre" => b.Genre,
+                    "Price" => b.Price,
+                    "Remaining" => b.Remaining,
+                    _ => null
+                }).ToList();
+            }
+
+            booksAscending = !booksAscending;
+
+            booksBindingSource.DataSource = books;
+        }
+        private void dgvCart_ColumnHeaderMouseClick(object? sender, DataGridViewCellMouseEventArgs e)
+        {
+            string property = dgvCart.Columns[e.ColumnIndex].DataPropertyName;
+
+            var items = cart.Items.ToList();
+
+            if (cartAscending)
+            {
+                items = items.OrderBy(item =>
+                property switch
+                {
+                    "BookId" => (object)item.BookId,
+                    "Title" => item.Title,
+                    "Price" => item.Price,
+                    "Quantity" => item.Quantity,
+                    "TotalPrice" => item.TotalPrice,
+                    _ => null
+                }).ToList();
+            }
+            else
+            {
+                items = items.OrderByDescending(item =>
+                property switch
+                {
+                    "BookId" => (object)item.BookId,
+                    "Title" => item.Title,
+                    "Price" => item.Price,
+                    "Quantity" => item.Quantity,
+                    "TotalPrice" => item.TotalPrice,
+                    _ => null
+                }).ToList();
+            }
+
+            cartAscending = !cartAscending;
+
+            cartBindingSource.DataSource = items;
         }
     }
 }
