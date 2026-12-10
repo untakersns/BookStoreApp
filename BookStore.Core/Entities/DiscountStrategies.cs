@@ -145,6 +145,24 @@ namespace BookStore.Core.Entities
         {
             salesCard = null;
         }
+
+        public bool RemoveCoupon(string couponName)
+        {
+            if (percentCoupon?.Name == couponName)
+            {
+                percentCoupon = null;
+                return true;
+            }
+
+            AmountCoupon? coupon = amountCoupons
+                .FirstOrDefault(c => c.Name == couponName);
+
+            if (coupon == null)
+                return false;
+
+            amountCoupons.Remove(coupon);
+            return true;
+        }
     }
 
     public interface IDiscount

@@ -301,5 +301,47 @@ namespace BookStore.UI
             DialogResult = DialogResult.Cancel;
             Close();
         }
+
+        private void lbDiscounts_DoubleClick(object sender, EventArgs e)
+        {
+            if (lbDiscounts.SelectedItem == null)
+                return;
+
+            string selectedItem = lbDiscounts.SelectedItem.ToString()!;
+
+            if (currentSalesCard != null &&
+                selectedItem.StartsWith("Скидочная карта #"))
+            {
+                DiscountBuilder.ClearSalesCard();
+                currentSalesCard = null;
+                cbFindCard.Checked = false;
+            }
+            else
+            {
+                foreach (string couponName in DiscountBuilder.GetUsedCouponNames())
+                {
+                    Coupon? coupon = CouponStore.FindCoupon(couponName);
+
+                    string itemText = coupon switch
+                    {
+                        PercentCoupon percent =>
+                            $"Купон #{percent.Name} (-{percent.DiscountPercent}%)",
+
+                        AmountCoupon amount =>
+                            $"Купон #{amount.Name} (-{amount.DiscountAmount} руб.)",
+
+                        _ => string.Empty
+                    };
+
+                    if (itemText == selectedItem)
+                    {
+                        DiscountBuilder.RemoveCoupon(couponName);
+                        break;
+                    }
+                }
+            }
+
+            UpdateDiscountList();
+        }
     }
 }

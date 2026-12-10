@@ -246,6 +246,7 @@
             lbDiscounts.Name = "lbDiscounts";
             lbDiscounts.Size = new Size(312, 80);
             lbDiscounts.TabIndex = 12;
+            lbDiscounts.DoubleClick += lbDiscounts_DoubleClick;
             // 
             // panel2
             // 
