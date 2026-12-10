@@ -83,7 +83,18 @@ namespace BookStore.Core.Entities
             if (item != null)
                 _items.Remove(item);
         }
+        public void RemoveOne(int bookId)
+        {
+            var item = _items.FirstOrDefault(x => x.BookId == bookId);
 
+            if (item == null)
+                return;
+
+            if (item.Quantity > 1)
+                item.Quantity--;
+            else
+                _items.Remove(item);
+        }
         public void Clear()
         {
             _items.Clear();

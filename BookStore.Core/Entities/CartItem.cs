@@ -7,7 +7,7 @@ namespace BookStore.Core.Entities
     public class CartItem(Book book, int quantity = 1)
     {
         public Book Book { get; private set; } = book;
-        public int Quantity { get; private set; } = quantity > 0 ? quantity : 1;
+        public int Quantity { get; set; } = quantity > 0 ? quantity : 1;
 
         public int BookId => Book.Id;
         public string Title => Book.Name;

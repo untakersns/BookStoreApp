@@ -27,22 +27,24 @@ namespace BookStore.UI
             dgvBooks.SelectionChanged += dgvBooks_SelectionChanged!;
 
             txtSearch.TextChanged += txtSearch_TextChanged!;
-            
+
             cmbGenre.SelectedIndexChanged += cmbGenre_SelectedIndexChanged!;
-            
+
             btnResetFilters.Click += btnResetFilters_Click!;
 
             dgvCart.SelectionChanged += dgvCart_SelectionChanged!;
 
-            foreach(DataGridViewColumn column in dgvBooks.Columns)
+            foreach (DataGridViewColumn column in dgvBooks.Columns)
             {
                 column.SortMode = DataGridViewColumnSortMode.Programmatic;
             }
-            
+
             foreach (DataGridViewColumn column in dgvCart.Columns)
             {
                 column.SortMode = DataGridViewColumnSortMode.Programmatic;
             }
+
+            dgvBooks.CellFormatting += dgvBooks_CellFormatting;
         }
         private void Form1_Load(object sender, EventArgs e)
         {
@@ -50,7 +52,9 @@ namespace BookStore.UI
 
             FileLoadCatalog loader = new(filePath);
 
-            books = loader.LoadAll();
+            books = loader.LoadAll()
+                .OrderBy(b => b.Remaining == 0)
+                .ToList();
             booksBindingSource.DataSource = books;
             dgvBooks.DataSource = booksBindingSource;
 
@@ -256,6 +260,7 @@ namespace BookStore.UI
         private void dgvCart_SelectionChanged(object sender, EventArgs e)
         {
             btnRemoveFromCart.Enabled = dgvCart.CurrentRow != null;
+            btnRemoveOne.Enabled = dgvCart.CurrentRow != null;
         }
 
         private void dgvBooks_ColumnHeaderMouseClick(object? sender, DataGridViewCellMouseEventArgs e)
@@ -264,7 +269,8 @@ namespace BookStore.UI
 
             if (booksAscending)
             {
-                books = books.OrderBy(b =>
+                books = books.OrderBy(b => b.Remaining == 0)
+                    .ThenBy(b =>
                 property switch
                 {
                     "Id" => (object)b.Id,
@@ -278,7 +284,8 @@ namespace BookStore.UI
             }
             else
             {
-                books = books.OrderByDescending(b =>
+                books = books.OrderBy(b => b.Remaining == 0)
+                    .ThenByDescending(b =>
                 property switch
                 {
                     "Id" => (object)b.Id,
@@ -331,6 +338,31 @@ namespace BookStore.UI
             cartAscending = !cartAscending;
 
             cartBindingSource.DataSource = items;
+        }
+        private void dgvBooks_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0)
+                return;
+
+            Book book = (Book)dgvBooks.Rows[e.RowIndex].DataBoundItem!;
+
+            if (book.Remaining == 0)
+            {
+                e.CellStyle.ForeColor = Color.Gray;
+                e.CellStyle.SelectionForeColor = Color.Gray;
+            }
+        }
+
+        private void btnRemoveOne_Click(object sender, EventArgs e)
+        {
+            if (dgvCart.CurrentRow == null)
+                return;
+
+            int bookId = (int)dgvCart.CurrentRow.Cells["colCartID"].Value;
+
+            cart.RemoveOne(bookId);
+            
+            RefreshCart();
         }
     }
 }

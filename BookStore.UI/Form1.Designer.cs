@@ -61,6 +61,7 @@
             label1 = new Label();
             pictureBoxCover = new PictureBox();
             tabPageCart = new TabPage();
+            btnRemoveOne = new Button();
             labelCartTotal = new Label();
             btnCleanCart = new Button();
             btnRemoveFromCart = new Button();
@@ -409,6 +410,7 @@
             // 
             // tabPageCart
             // 
+            tabPageCart.Controls.Add(btnRemoveOne);
             tabPageCart.Controls.Add(labelCartTotal);
             tabPageCart.Controls.Add(btnCleanCart);
             tabPageCart.Controls.Add(btnRemoveFromCart);
@@ -420,6 +422,16 @@
             tabPageCart.TabIndex = 1;
             tabPageCart.Text = "Корзина";
             tabPageCart.UseVisualStyleBackColor = true;
+            // 
+            // btnRemoveOne
+            // 
+            btnRemoveOne.Location = new Point(19, 491);
+            btnRemoveOne.Name = "btnRemoveOne";
+            btnRemoveOne.Size = new Size(235, 48);
+            btnRemoveOne.TabIndex = 3;
+            btnRemoveOne.Text = "Удалить один элемент";
+            btnRemoveOne.UseVisualStyleBackColor = true;
+            btnRemoveOne.Click += btnRemoveOne_Click;
             // 
             // labelCartTotal
             // 
@@ -576,13 +588,14 @@
         private NumericUpDown numericQuantity;
         private Button btnAddToCart;
         private DataGridView dgvCart;
+        private Button btnRemoveFromCart;
+        private Button btnCleanCart;
+        private Label labelCartTotal;
+        private Button btnRemoveOne;
         private DataGridViewTextBoxColumn colCartID;
         private DataGridViewTextBoxColumn colCartTitle;
         private DataGridViewTextBoxColumn colCartPrice;
         private DataGridViewTextBoxColumn colCartQuantity;
         private DataGridViewTextBoxColumn colCartTotal;
-        private Button btnRemoveFromCart;
-        private Button btnCleanCart;
-        private Label labelCartTotal;
     }
 }
