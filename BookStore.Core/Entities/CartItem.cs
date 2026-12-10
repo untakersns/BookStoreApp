@@ -25,5 +25,10 @@ namespace BookStore.Core.Entities
             if (newQuantity > 0)
                Quantity = newQuantity; 
         }
+
+        public override string ToString()
+        {
+            return $"{Book.Name} (x{Quantity})";
+        }
     }
 }

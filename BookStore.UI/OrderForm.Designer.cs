@@ -29,11 +29,10 @@
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(OrderForm));
             groupBoxDelivery = new GroupBox();
-            rbPickup = new RadioButton();
-            rbPost = new RadioButton();
             rbCourier = new RadioButton();
+            rbPost = new RadioButton();
+            rbPickup = new RadioButton();
             mtbPhone = new MaskedTextBox();
             label1 = new Label();
             label2 = new Label();
@@ -78,16 +77,16 @@
             groupBoxDelivery.TabStop = false;
             groupBoxDelivery.Text = "Способ доставки";
             // 
-            // rbPickup
+            // rbCourier
             // 
-            rbPickup.AutoSize = true;
-            rbPickup.Location = new Point(6, 32);
-            rbPickup.Name = "rbPickup";
-            rbPickup.Size = new Size(107, 24);
-            rbPickup.TabIndex = 0;
-            rbPickup.TabStop = true;
-            rbPickup.Text = "Самовывоз";
-            rbPickup.UseVisualStyleBackColor = true;
+            rbCourier.AutoSize = true;
+            rbCourier.Location = new Point(6, 110);
+            rbCourier.Name = "rbCourier";
+            rbCourier.Size = new Size(155, 24);
+            rbCourier.TabIndex = 0;
+            rbCourier.TabStop = true;
+            rbCourier.Text = "Курьер по Минску";
+            rbCourier.UseVisualStyleBackColor = true;
             // 
             // rbPost
             // 
@@ -100,16 +99,16 @@
             rbPost.Text = "Почта";
             rbPost.UseVisualStyleBackColor = true;
             // 
-            // rbCourier
+            // rbPickup
             // 
-            rbCourier.AutoSize = true;
-            rbCourier.Location = new Point(6, 110);
-            rbCourier.Name = "rbCourier";
-            rbCourier.Size = new Size(155, 24);
-            rbCourier.TabIndex = 0;
-            rbCourier.TabStop = true;
-            rbCourier.Text = "Курьер по Минску";
-            rbCourier.UseVisualStyleBackColor = true;
+            rbPickup.AutoSize = true;
+            rbPickup.Location = new Point(6, 32);
+            rbPickup.Name = "rbPickup";
+            rbPickup.Size = new Size(107, 24);
+            rbPickup.TabIndex = 0;
+            rbPickup.TabStop = true;
+            rbPickup.Text = "Самовывоз";
+            rbPickup.UseVisualStyleBackColor = true;
             // 
             // mtbPhone
             // 
@@ -203,7 +202,7 @@
             panel1.BackColor = Color.Black;
             panel1.Location = new Point(12, 203);
             panel1.Name = "panel1";
-            panel1.Size = new Size(671, 1);
+            panel1.Size = new Size(690, 1);
             panel1.TabIndex = 7;
             // 
             // txtCoupon
@@ -251,9 +250,9 @@
             // panel2
             // 
             panel2.BackColor = Color.Black;
-            panel2.Location = new Point(13, 372);
+            panel2.Location = new Point(13, 362);
             panel2.Name = "panel2";
-            panel2.Size = new Size(671, 1);
+            panel2.Size = new Size(690, 1);
             panel2.TabIndex = 7;
             // 
             // label7
@@ -297,7 +296,7 @@
             // 
             lblBooksCost.Location = new Point(191, 392);
             lblBooksCost.Name = "lblBooksCost";
-            lblBooksCost.RightToLeft = RightToLeft.Yes;
+            lblBooksCost.RightToLeft = RightToLeft.No;
             lblBooksCost.Size = new Size(121, 20);
             lblBooksCost.TabIndex = 13;
             lblBooksCost.Text = "-";
@@ -306,7 +305,7 @@
             // 
             lblDeliveryCost.Location = new Point(191, 428);
             lblDeliveryCost.Name = "lblDeliveryCost";
-            lblDeliveryCost.RightToLeft = RightToLeft.Yes;
+            lblDeliveryCost.RightToLeft = RightToLeft.No;
             lblDeliveryCost.Size = new Size(121, 20);
             lblDeliveryCost.TabIndex = 13;
             lblDeliveryCost.Text = "-";
@@ -315,7 +314,7 @@
             // 
             lblDiscount.Location = new Point(191, 462);
             lblDiscount.Name = "lblDiscount";
-            lblDiscount.RightToLeft = RightToLeft.Yes;
+            lblDiscount.RightToLeft = RightToLeft.No;
             lblDiscount.Size = new Size(121, 20);
             lblDiscount.TabIndex = 13;
             lblDiscount.Text = "-";
@@ -325,7 +324,7 @@
             lblTotal.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             lblTotal.Location = new Point(191, 493);
             lblTotal.Name = "lblTotal";
-            lblTotal.RightToLeft = RightToLeft.Yes;
+            lblTotal.RightToLeft = RightToLeft.No;
             lblTotal.Size = new Size(121, 32);
             lblTotal.TabIndex = 13;
             lblTotal.Text = "-";
@@ -334,7 +333,7 @@
             // 
             btnConfirm.BackColor = Color.DodgerBlue;
             btnConfirm.ForeColor = Color.White;
-            btnConfirm.Location = new Point(426, 437);
+            btnConfirm.Location = new Point(449, 441);
             btnConfirm.Name = "btnConfirm";
             btnConfirm.Size = new Size(257, 41);
             btnConfirm.TabIndex = 14;
@@ -343,7 +342,7 @@
             // 
             // btnCancel
             // 
-            btnCancel.Location = new Point(426, 484);
+            btnCancel.Location = new Point(449, 488);
             btnCancel.Name = "btnCancel";
             btnCancel.Size = new Size(257, 41);
             btnCancel.TabIndex = 14;
@@ -353,13 +352,12 @@
             // errorProvider
             // 
             errorProvider.ContainerControl = this;
-            errorProvider.Icon = (Icon)resources.GetObject("errorProvider.Icon");
             // 
             // OrderForm
             // 
             AutoScaleDimensions = new SizeF(8F, 19F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(695, 539);
+            ClientSize = new Size(718, 539);
             Controls.Add(btnCancel);
             Controls.Add(btnConfirm);
             Controls.Add(label10);
@@ -388,8 +386,10 @@
             Controls.Add(label1);
             Controls.Add(mtbPhone);
             Controls.Add(groupBoxDelivery);
+            MaximumSize = new Size(736, 584);
+            MinimumSize = new Size(736, 584);
             Name = "OrderForm";
-            Text = "OrderForm";
+            Text = "Создать заказ";
             groupBoxDelivery.ResumeLayout(false);
             groupBoxDelivery.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)errorProvider).EndInit();

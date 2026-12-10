@@ -56,12 +56,9 @@ namespace BookStore.Core.Entities
             switch (coupon)
             {
                 case PercentCoupon percent:
-                    if (percentCoupon != null &&
-                        string.Equals(percentCoupon.Name, percent.Name,
-                            StringComparison.OrdinalIgnoreCase))
+                    if (percentCoupon != null)
                         return false;
 
-                    replacedCoupon = percentCoupon;
                     percentCoupon = percent;
                     return true;
 
@@ -142,6 +139,11 @@ namespace BookStore.Core.Entities
             salesCard = null;
             percentCoupon = null;
             amountCoupons.Clear();
+        }
+
+        public void ClearSalesCard()
+        {
+            salesCard = null;
         }
     }
 

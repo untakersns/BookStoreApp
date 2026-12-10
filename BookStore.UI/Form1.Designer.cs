@@ -71,6 +71,7 @@
             colCartPrice = new DataGridViewTextBoxColumn();
             colCartQuantity = new DataGridViewTextBoxColumn();
             colCartTotal = new DataGridViewTextBoxColumn();
+            btnCreateOrder = new Button();
             panelCatalog.SuspendLayout();
             panelSearch.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvBooks).BeginInit();
@@ -410,6 +411,7 @@
             // 
             // tabPageCart
             // 
+            tabPageCart.Controls.Add(btnCreateOrder);
             tabPageCart.Controls.Add(btnRemoveOne);
             tabPageCart.Controls.Add(labelCartTotal);
             tabPageCart.Controls.Add(btnCleanCart);
@@ -525,6 +527,16 @@
             colCartTotal.Name = "colCartTotal";
             colCartTotal.ReadOnly = true;
             // 
+            // btnCreateOrder
+            // 
+            btnCreateOrder.Location = new Point(441, 553);
+            btnCreateOrder.Name = "btnCreateOrder";
+            btnCreateOrder.Size = new Size(235, 52);
+            btnCreateOrder.TabIndex = 4;
+            btnCreateOrder.Text = "Создать заказ";
+            btnCreateOrder.UseVisualStyleBackColor = true;
+            btnCreateOrder.Click += btnCreateOrder_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 19F);
@@ -597,5 +609,6 @@
         private DataGridViewTextBoxColumn colCartPrice;
         private DataGridViewTextBoxColumn colCartQuantity;
         private DataGridViewTextBoxColumn colCartTotal;
+        private Button btnCreateOrder;
     }
 }

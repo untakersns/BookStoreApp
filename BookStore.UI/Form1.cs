@@ -13,6 +13,8 @@ namespace BookStore.UI
         private readonly BindingSource booksBindingSource = [];
         private bool booksAscending = true;
         private bool cartAscending = true;
+        private FileCardStore cardStore;
+        private FileCouponStore couponStore;
         public Form1()
         {
             InitializeComponent();
@@ -57,6 +59,18 @@ namespace BookStore.UI
                 .ToList();
             booksBindingSource.DataSource = books;
             dgvBooks.DataSource = booksBindingSource;
+
+            string cardsPath = Path.Combine(
+                AppContext.BaseDirectory, "Files", "salesCards.txt");
+
+            string couponsPath = Path.Combine(
+                AppContext.BaseDirectory, "Files", "coupons.txt");
+
+            cardStore = new FileCardStore(cardsPath);
+            cardStore.FillCards();
+
+            couponStore = new FileCouponStore(couponsPath);
+            couponStore.FillCoupons();
 
             cmbGenre.Items.Clear();
             cmbGenre.Items.Add("Все жанры");
@@ -361,8 +375,32 @@ namespace BookStore.UI
             int bookId = (int)dgvCart.CurrentRow.Cells["colCartID"].Value;
 
             cart.RemoveOne(bookId);
-            
+
             RefreshCart();
+        }
+
+        private void btnCreateOrder_Click(object sender, EventArgs e)
+        {
+            if (cart.Items.Count == 0)
+            {
+                MessageBox.Show("Корзина пуста");
+                return;
+            }
+
+            using OrderForm orderForm = new(cart, cardStore, couponStore);
+
+            if (orderForm.ShowDialog() != DialogResult.OK)
+                return;
+
+            Order? order = orderForm.CreatedOrder;
+
+            if (order == null)
+                return;
+
+            MessageBox.Show($"Заказ успешно оформлен!\n\n{order}",
+                "Оформление заказа",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
         }
     }
 }
