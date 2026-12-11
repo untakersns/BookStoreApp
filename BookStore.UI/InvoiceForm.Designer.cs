@@ -36,7 +36,7 @@
             // 
             // rtbInvoice
             // 
-            rtbInvoice.Font = new Font("Segoe UI", 10F);
+            rtbInvoice.Font = new Font("Consolas", 10.0173912F, FontStyle.Regular, GraphicsUnit.Point, 204);
             rtbInvoice.Location = new Point(12, 12);
             rtbInvoice.Name = "rtbInvoice";
             rtbInvoice.ReadOnly = true;
