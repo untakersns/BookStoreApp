@@ -55,6 +55,24 @@ namespace BookStore.Core.Logic
 
             return books;
         }
+
+        public void SaveBooks(IEnumerable<Book> books)
+        {
+            using StreamWriter writer = new(FilePath, false);
+
+            foreach (Book book in books)
+            {
+                writer.WriteLine(string.Join(";",
+                    book.Id,
+                    book.Name,
+                    book.Author,
+                    book.Price,
+                    book.Genre,
+                    book.Remaining,
+                    book.CoverFileName,
+                    book.Annotation));
+            }
+        }
     }
 
     public class FileCardStore(string filePath)

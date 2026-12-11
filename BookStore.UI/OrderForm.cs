@@ -19,6 +19,7 @@ namespace BookStore.UI
 
         private readonly DiscountBuilder DiscountBuilder;
         private readonly DiscountFabric DiscountFabric;
+        private readonly FileLoadCatalog Catalog;
 
         private Delivery? delivery;
         private SalesCard? currentSalesCard;
@@ -26,13 +27,15 @@ namespace BookStore.UI
         public OrderForm(
             Cart cart,
             FileCardStore cardStore,
-            FileCouponStore couponStore)
+            FileCouponStore couponStore,
+            FileLoadCatalog catalog)
         {
             InitializeComponent();
 
             Cart = cart;
             CardStore = cardStore;
             CouponStore = couponStore;
+            Catalog = catalog;
 
             DiscountBuilder = new();
             DiscountFabric = new(DiscountBuilder, couponStore);
@@ -271,19 +274,37 @@ namespace BookStore.UI
         private void btnConfirm_Click(object? sender, EventArgs e)
         {
             if (delivery == null || !delivery.IsValid)
-            {
-                MessageBox.Show(
-                    "Проверьте правильность введённых данных.",
-                    "Ошибка оформления",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-
                 return;
+
+            List<Book> books = Catalog.LoadAll();
+
+            foreach (CartItem item in Cart.Items)
+            {
+                Book? book = books.FirstOrDefault(b => b.Id == item.BookId);
+
+                if (book == null || book.Remaining < item.Quantity)
+                {
+                    MessageBox.Show(
+                        $"Недостаточно книг на складе: {item.Title}",
+                        "Ошибка оформления",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+
+                    return;
+                }
+            }
+
+            foreach (CartItem item in Cart.Items)
+            {
+                Book book = books.First(b => b.Id == item.BookId);
+                book.DecreaseStock(item.Quantity);
             }
 
             var discountValues = DiscountBuilder.GetDiscountValues();
+            List<string> usedCoupons =
+                DiscountBuilder.GetUsedCouponNames().ToList();
 
-            CreatedOrder = new Order(
+            Order order = new(
                 Cart,
                 delivery,
                 DiscountBuilder.Build(),
@@ -292,6 +313,36 @@ namespace BookStore.UI
                 discountValues.AmountDiscounts,
                 DiscountBuilder.GetDiscountDescription());
 
+            try
+            {
+                Catalog.SaveBooks(books);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Не удалось сохранить каталог:\n{ex.Message}",
+                    "Ошибка сохранения",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+
+                return;
+            }
+
+            if (usedCoupons.Count > 0)
+            {
+                int removedCount = CouponStore.RemoveCoupon(usedCoupons);
+
+                if (removedCount != usedCoupons.Count)
+                {
+                    MessageBox.Show(
+                        "Заказ оформлен, но не все использованные купоны удалось удалить.",
+                        "Предупреждение",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                }
+            }
+
+            CreatedOrder = order;
             DialogResult = DialogResult.OK;
             Close();
         }

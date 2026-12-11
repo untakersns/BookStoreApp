@@ -22,6 +22,15 @@ namespace BookStore.Core.Entities
         public string CoverFileName { get; set; } = coverFileName;
         public string Annotation { get; set; } = annotation;
 
+        public bool DecreaseStock(int quantity)
+        {
+            if (quantity <= 0 || Remaining < quantity)
+                return false;
+
+            Remaining -= quantity;
+            return true;
+        }
+
         public override string ToString()
         {
             return $"{Id}. Название: {Name} Автор: {Author} Цена: {Price}";

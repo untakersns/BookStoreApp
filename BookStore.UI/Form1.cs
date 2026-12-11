@@ -15,6 +15,9 @@ namespace BookStore.UI
         private bool cartAscending = true;
         private FileCardStore cardStore;
         private FileCouponStore couponStore;
+
+        private readonly FileLoadCatalog loader = new("Files/books.txt");
+
         public Form1()
         {
             InitializeComponent();
@@ -50,10 +53,6 @@ namespace BookStore.UI
         }
         private void Form1_Load(object sender, EventArgs e)
         {
-            string filePath = Path.Combine(AppContext.BaseDirectory, "Files", "books.txt");
-
-            FileLoadCatalog loader = new(filePath);
-
             books = loader.LoadAll()
                 .OrderBy(b => b.Remaining == 0)
                 .ToList();
@@ -387,7 +386,8 @@ namespace BookStore.UI
                 return;
             }
 
-            using OrderForm orderForm = new(cart, cardStore, couponStore);
+            using OrderForm orderForm = new(
+                cart, cardStore, couponStore, loader);
 
             if (orderForm.ShowDialog() != DialogResult.OK)
                 return;
@@ -397,10 +397,23 @@ namespace BookStore.UI
             if (order == null)
                 return;
 
-            MessageBox.Show($"Заказ успешно оформлен!\n\n{order}",
-                "Оформление заказа",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            string invoiceText = Order_Formatting.SchetFaktura(order);
+
+            using InvoiceForm invoiceForm = new(invoiceText);
+            invoiceForm.ShowDialog(this);
+
+            cart.Clear();
+            RefreshCart();
+
+            books = loader.LoadAll()
+                .OrderBy(b => b.Remaining == 0)
+                .ToList();
+
+            FilterBooks();
+
+            // Обновляем информацию о выбранной книге.
+            if (dgvBooks.CurrentRow?.DataBoundItem is Book selectedBook)
+                dgvBooks_SelectionChanged(dgvBooks, EventArgs.Empty);
         }
     }
 }
