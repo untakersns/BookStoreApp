@@ -10,6 +10,8 @@ namespace BookStore.UI
 {
     public partial class InvoiceForm : Form
     {
+        public bool ClearCart { get; private set; }
+
         public InvoiceForm(string invoiceText)
         {
             InitializeComponent();
@@ -50,6 +52,7 @@ namespace BookStore.UI
 
         private void btnClose_Click(object sender, EventArgs e)
         {
+            ClearCart = true;
             Close();
         }
     }

@@ -22,8 +22,10 @@ namespace BookStore.Core.Logic
 
             return "Информация о заказе: \n\n" +
                 $"{string.Join('\n', books)}\n" +
+                $"{order.Delivery}\n" +
+                "=====================================\n" +
                 $"Итого: {order.Cart.GetTotalCost()}\n" +
-                $"Скидка {order.DiscountDescription} " +
+                $"Скидка: {order.DiscountDescription} " +
                 $"{order.DiscountAmount}\n" +
                 $"Итого к оплате {order.Result()}";
         }

@@ -402,8 +402,11 @@ namespace BookStore.UI
             using InvoiceForm invoiceForm = new(invoiceText);
             invoiceForm.ShowDialog(this);
 
-            cart.Clear();
-            RefreshCart();
+            if (invoiceForm.ClearCart) 
+            {
+                cart.Clear();
+                RefreshCart();
+            }
 
             books = loader.LoadAll()
                 .OrderBy(b => b.Remaining == 0)
@@ -411,7 +414,6 @@ namespace BookStore.UI
 
             FilterBooks();
 
-            // Обновляем информацию о выбранной книге.
             if (dgvBooks.CurrentRow?.DataBoundItem is Book selectedBook)
                 dgvBooks_SelectionChanged(dgvBooks, EventArgs.Empty);
         }
