@@ -25,7 +25,7 @@ namespace BookStore.UI
 
             dialog.Filter = "Текстовый файл (*.txt)|*.txt";
             dialog.DefaultExt = "txt";
-            dialog.FileName = "Счет-фактура.txt";
+            dialog.FileName = $"Счет-фактура-{DateTime.Now}.txt";
 
             if (dialog.ShowDialog(this) != DialogResult.OK)
                 return;

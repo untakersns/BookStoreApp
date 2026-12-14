@@ -171,7 +171,7 @@ namespace BookStore.Core.Logic
                     StringComparison.OrdinalIgnoreCase));
         }
 
-        public int RemoveCoupon(IEnumerable<string> names)
+        public int RemoveCoupon(List<string> names)
         {
             HashSet<string> namesToRemove = new(
                 names.Where(name => !string.IsNullOrWhiteSpace(name)),
