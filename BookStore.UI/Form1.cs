@@ -17,6 +17,9 @@ namespace BookStore.UI
         private FileCouponStore couponStore;
 
         private readonly FileLoadCatalog loader = new("Files/books.txt");
+        private User? _currentUser;
+
+        private readonly FileUserRepository userRepository = new("Files/users.txt");
 
         public Form1()
         {
@@ -26,8 +29,6 @@ namespace BookStore.UI
 
             dgvCart.AutoGenerateColumns = false;
             dgvCart.DataSource = cartBindingSource;
-
-            Load += Form1_Load!;
 
             dgvBooks.SelectionChanged += dgvBooks_SelectionChanged!;
 
@@ -48,11 +49,17 @@ namespace BookStore.UI
             {
                 column.SortMode = DataGridViewColumnSortMode.Programmatic;
             }
-
-            dgvBooks.CellFormatting += dgvBooks_CellFormatting;
         }
         private void Form1_Load(object sender, EventArgs e)
         {
+            dgvBooks.CellFormatting += dgvBooks_CellFormatting;
+
+            using LogicForm logicForm = new(userRepository);
+            logicForm.ShowDialog(this);
+
+            _currentUser = logicForm.CurrentUser;
+            UpdateUserMenu();
+
             books = loader.LoadAll()
                 .OrderBy(b => b.Remaining == 0)
                 .ToList();
@@ -387,7 +394,7 @@ namespace BookStore.UI
             }
 
             using OrderForm orderForm = new(
-                cart, cardStore, couponStore, loader);
+                cart, cardStore, couponStore, loader, _currentUser);
 
             if (orderForm.ShowDialog() != DialogResult.OK)
                 return;
@@ -402,7 +409,7 @@ namespace BookStore.UI
             using InvoiceForm invoiceForm = new(invoiceText);
             invoiceForm.ShowDialog(this);
 
-            if (invoiceForm.ClearCart) 
+            if (invoiceForm.ClearCart)
             {
                 cart.Clear();
                 RefreshCart();
@@ -416,6 +423,50 @@ namespace BookStore.UI
 
             if (dgvBooks.CurrentRow?.DataBoundItem is Book selectedBook)
                 dgvBooks_SelectionChanged(dgvBooks, EventArgs.Empty);
+        }
+
+        private void menuLogin_Click(object sender, EventArgs e)
+        {
+            using LogicForm logicForm = new(userRepository);
+
+            if (logicForm.ShowDialog(this) == DialogResult.OK)
+            {
+                _currentUser = logicForm.CurrentUser;
+                UpdateUserMenu();
+            }
+        }
+
+        private void menuLogout_Click(object sender, EventArgs e)
+        {
+            _currentUser = null;
+            UpdateUserMenu();
+        }
+
+        private void menuAdminPanel_Click(object sender, EventArgs e)
+        {
+            return;
+        }
+
+        private void UpdateUserMenu()
+        {
+            if (_currentUser == null)
+            {
+                menuUser.Text = "Гость";
+                menuLogin.Visible = true;
+                menuLogout.Visible = false;
+                menuAdminPanel.Visible = false;
+                return;
+            }
+
+            menuUser.Text = string.IsNullOrWhiteSpace(_currentUser.FullName)
+                ? _currentUser.Phone
+                : _currentUser.FullName;
+
+            menuLogin.Visible = false;
+            menuLogout.Visible = true;
+
+            menuAdminPanel.Visible =
+                _currentUser.Role == UserRole.Admin;
         }
     }
 }

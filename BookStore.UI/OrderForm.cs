@@ -28,7 +28,8 @@ namespace BookStore.UI
             Cart cart,
             FileCardStore cardStore,
             FileCouponStore couponStore,
-            FileLoadCatalog catalog)
+            FileLoadCatalog catalog,
+            User? currentUser)
         {
             InitializeComponent();
 
@@ -60,6 +61,13 @@ namespace BookStore.UI
 
             btnConfirm.Click += btnConfirm_Click;
             btnCancel.Click += btnCancel_Click;
+
+            if (currentUser != null)
+            {
+                mtbPhone.Text = currentUser.Phone[4..];
+                cbFindCard.Checked = true;
+            }
+
             UpdateDelivery();
         }
 

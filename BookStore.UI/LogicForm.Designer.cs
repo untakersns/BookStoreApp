@@ -105,6 +105,7 @@
             textBoxLoginPassword.Name = "textBoxLoginPassword";
             textBoxLoginPassword.Size = new Size(324, 26);
             textBoxLoginPassword.TabIndex = 1;
+            textBoxLoginPassword.UseSystemPasswordChar = true;
             // 
             // textBoxLoginPhone
             // 

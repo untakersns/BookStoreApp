@@ -9,7 +9,7 @@ namespace BookStore.Core.Logic
     {
         private readonly string FilePath;
 
-        private const string AdminPhone = "+375290000000";
+        private const string AdminPhone = "+3750290000000";
         private const string AdminPassword = "Admin123";
 
         public FileUserRepository(string filePath)

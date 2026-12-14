@@ -61,6 +61,7 @@
             label1 = new Label();
             pictureBoxCover = new PictureBox();
             tabPageCart = new TabPage();
+            btnCreateOrder = new Button();
             btnRemoveOne = new Button();
             labelCartTotal = new Label();
             btnCleanCart = new Button();
@@ -71,7 +72,11 @@
             colCartPrice = new DataGridViewTextBoxColumn();
             colCartQuantity = new DataGridViewTextBoxColumn();
             colCartTotal = new DataGridViewTextBoxColumn();
-            btnCreateOrder = new Button();
+            menuStripMain = new MenuStrip();
+            menuUser = new ToolStripMenuItem();
+            menuLogin = new ToolStripMenuItem();
+            menuLogout = new ToolStripMenuItem();
+            menuAdminPanel = new ToolStripMenuItem();
             panelCatalog.SuspendLayout();
             panelSearch.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvBooks).BeginInit();
@@ -83,6 +88,7 @@
             ((System.ComponentModel.ISupportInitialize)pictureBoxCover).BeginInit();
             tabPageCart.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvCart).BeginInit();
+            menuStripMain.SuspendLayout();
             SuspendLayout();
             // 
             // panelCatalog
@@ -218,8 +224,7 @@
             // 
             tabControlMain.Controls.Add(tabPageCatalog);
             tabControlMain.Controls.Add(tabPageCart);
-            tabControlMain.Dock = DockStyle.Fill;
-            tabControlMain.Location = new Point(0, 0);
+            tabControlMain.Location = new Point(0, 31);
             tabControlMain.Name = "tabControlMain";
             tabControlMain.SelectedIndex = 0;
             tabControlMain.Size = new Size(1182, 705);
@@ -425,6 +430,16 @@
             tabPageCart.Text = "Корзина";
             tabPageCart.UseVisualStyleBackColor = true;
             // 
+            // btnCreateOrder
+            // 
+            btnCreateOrder.Location = new Point(441, 553);
+            btnCreateOrder.Name = "btnCreateOrder";
+            btnCreateOrder.Size = new Size(235, 52);
+            btnCreateOrder.TabIndex = 4;
+            btnCreateOrder.Text = "Создать заказ";
+            btnCreateOrder.UseVisualStyleBackColor = true;
+            btnCreateOrder.Click += btnCreateOrder_Click;
+            // 
             // btnRemoveOne
             // 
             btnRemoveOne.Location = new Point(19, 491);
@@ -527,23 +542,55 @@
             colCartTotal.Name = "colCartTotal";
             colCartTotal.ReadOnly = true;
             // 
-            // btnCreateOrder
+            // menuStripMain
             // 
-            btnCreateOrder.Location = new Point(441, 553);
-            btnCreateOrder.Name = "btnCreateOrder";
-            btnCreateOrder.Size = new Size(235, 52);
-            btnCreateOrder.TabIndex = 4;
-            btnCreateOrder.Text = "Создать заказ";
-            btnCreateOrder.UseVisualStyleBackColor = true;
-            btnCreateOrder.Click += btnCreateOrder_Click;
+            menuStripMain.ImageScalingSize = new Size(19, 19);
+            menuStripMain.Items.AddRange(new ToolStripItem[] { menuUser, menuAdminPanel });
+            menuStripMain.Location = new Point(0, 0);
+            menuStripMain.Name = "menuStripMain";
+            menuStripMain.Size = new Size(1182, 28);
+            menuStripMain.TabIndex = 2;
+            menuStripMain.Text = "menuStrip1";
+            // 
+            // menuUser
+            // 
+            menuUser.DropDownItems.AddRange(new ToolStripItem[] { menuLogin, menuLogout });
+            menuUser.Name = "menuUser";
+            menuUser.Size = new Size(60, 24);
+            menuUser.Text = "Гость";
+            // 
+            // menuLogin
+            // 
+            menuLogin.Name = "menuLogin";
+            menuLogin.Size = new Size(135, 26);
+            menuLogin.Text = "Войти";
+            menuLogin.Click += menuLogin_Click;
+            // 
+            // menuLogout
+            // 
+            menuLogout.Name = "menuLogout";
+            menuLogout.Size = new Size(135, 26);
+            menuLogout.Text = "Выйти";
+            menuLogout.Visible = false;
+            menuLogout.Click += menuLogout_Click;
+            // 
+            // menuAdminPanel
+            // 
+            menuAdminPanel.Name = "menuAdminPanel";
+            menuAdminPanel.Size = new Size(195, 24);
+            menuAdminPanel.Text = "Панель администратора";
+            menuAdminPanel.Visible = false;
+            menuAdminPanel.Click += menuAdminPanel_Click;
             // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 19F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1182, 705);
+            ClientSize = new Size(1182, 739);
+            Controls.Add(menuStripMain);
             Controls.Add(tabControlMain);
-            MaximumSize = new Size(1200, 750);
+            MainMenuStrip = menuStripMain;
+            MaximumSize = new Size(1200, 784);
             MinimumSize = new Size(1000, 650);
             Name = "Form1";
             Text = "BookStore";
@@ -561,7 +608,10 @@
             ((System.ComponentModel.ISupportInitialize)pictureBoxCover).EndInit();
             tabPageCart.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvCart).EndInit();
+            menuStripMain.ResumeLayout(false);
+            menuStripMain.PerformLayout();
             ResumeLayout(false);
+            PerformLayout();
         }
 
         #endregion
@@ -610,5 +660,10 @@
         private DataGridViewTextBoxColumn colCartQuantity;
         private DataGridViewTextBoxColumn colCartTotal;
         private Button btnCreateOrder;
+        private MenuStrip menuStripMain;
+        private ToolStripMenuItem menuUser;
+        private ToolStripMenuItem menuAdminPanel;
+        private ToolStripMenuItem menuLogin;
+        private ToolStripMenuItem menuLogout;
     }
 }

@@ -75,7 +75,7 @@ namespace BookStore.UI
                 return;
             }
 
-            if (!Regex.IsMatch(phone, @"^\+375(25|29|33|44)\d{7}$"))
+            if (!Regex.IsMatch(phone, @"^\+3750(25|29|33|44)\d{7}$"))
             {
                 MessageBox.Show("Некорректный формат номера телефона.");
                 return;
