@@ -54,10 +54,6 @@ namespace BookStore.UI
         {
             dgvBooks.CellFormatting += dgvBooks_CellFormatting;
 
-            using LogicForm logicForm = new(userRepository);
-            logicForm.ShowDialog(this);
-
-            _currentUser = logicForm.CurrentUser;
             UpdateUserMenu();
 
             books = loader.LoadAll()
