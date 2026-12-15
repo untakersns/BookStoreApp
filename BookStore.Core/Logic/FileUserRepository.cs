@@ -30,15 +30,18 @@ namespace BookStore.Core.Logic
 
         private void CreateDefaultAdmin()
         {
-            string salt = PasswordHasher.GenerateSalt();
-            string hash = PasswordHasher.HashPassword(AdminPassword, salt);
-
-            string userData = string.Join(";",
+            User admin = new User(
                 AdminPhone,
-                hash,
-                salt,
+                AdminPassword,
                 "Администратор",
                 UserRole.Admin);
+
+            string userData = string.Join(";",
+                admin.Phone,
+                admin.PasswordHash,
+                admin.PasswordSalt,
+                admin.FullName,
+                admin.Role);
 
             File.WriteAllText(FilePath, userData + Environment.NewLine);
         }
@@ -71,11 +74,10 @@ namespace BookStore.Core.Logic
 
                 return new User(
                     storedPhone,
-                    storedPhone,
-                    fullName,
-                    role,
                     storedHash,
-                    storedSalt);
+                    storedSalt,
+                    fullName,
+                    role);
             }
 
             return null;
@@ -86,15 +88,14 @@ namespace BookStore.Core.Logic
             if (Exists(phone))
                 return false;
 
-            string salt = PasswordHasher.GenerateSalt();
-            string hash = PasswordHasher.HashPassword(plainPassword, salt);
+            User user = new User(phone, plainPassword, fullName);
 
             string userData = string.Join(";",
-                phone,
-                hash,
-                salt,
-                fullName,
-                UserRole.Customer);
+                user.Phone,
+                user.PasswordHash,
+                user.PasswordSalt,
+                user.FullName,
+                user.Role);
 
             File.AppendAllText(
                 FilePath,

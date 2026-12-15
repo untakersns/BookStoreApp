@@ -15,18 +15,40 @@ namespace BookStore.Core.Entities
         public string FullName { get; private set; }
         public UserRole Role { get; private set; }
 
+        // Свойства для получения хеша и соли при сохранении в файл
+        public string PasswordHash => _passwordHash;
+        public string PasswordSalt => _passwordSalt;
+
+        // Конструктор для создания нового пользователя
         public User(
-            string login,
             string phone,
+            string plainPassword,
             string fullName,
-            UserRole role,
-            string passwordHash,
-            string passwordSalt)
+            UserRole role = UserRole.Customer)
         {
-            Login = login;
             Phone = phone;
+            Login = phone;
             FullName = fullName;
             Role = role;
+
+            _passwordSalt = PasswordHasher.GenerateSalt();
+            _passwordHash = PasswordHasher.HashPassword(
+                plainPassword, _passwordSalt);
+        }
+
+        // Конструктор для загрузки пользователя из файла
+        public User(
+            string phone,
+            string passwordHash,
+            string passwordSalt,
+            string fullName,
+            UserRole role)
+        {
+            Phone = phone;
+            Login = phone;
+            FullName = fullName;
+            Role = role;
+
             _passwordHash = passwordHash;
             _passwordSalt = passwordSalt;
         }
