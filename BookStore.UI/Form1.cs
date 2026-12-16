@@ -389,11 +389,14 @@ namespace BookStore.UI
                 return;
             }
 
+            string customerEmail= "";
+
             using OrderForm orderForm = new(
                 cart, cardStore, couponStore, loader, _currentUser);
 
             if (orderForm.ShowDialog() != DialogResult.OK)
                 return;
+            customerEmail = orderForm.CustomerEmail;
 
             Order? order = orderForm.CreatedOrder;
 
@@ -402,7 +405,7 @@ namespace BookStore.UI
 
             string invoiceText = Order_Formatting.SchetFaktura(order);
 
-            using InvoiceForm invoiceForm = new(invoiceText);
+            using InvoiceForm invoiceForm = new(invoiceText, customerEmail);
             invoiceForm.ShowDialog(this);
 
             if (invoiceForm.ClearCart)

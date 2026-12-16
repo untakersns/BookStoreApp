@@ -24,6 +24,8 @@ namespace BookStore.UI
         private Delivery? delivery;
         private SalesCard? currentSalesCard;
         public Order? CreatedOrder { get; private set; }
+        public string CustomerEmail => txtEmail.Text.Trim();
+
         public OrderForm(
             Cart cart,
             FileCardStore cardStore,
