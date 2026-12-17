@@ -38,6 +38,7 @@ namespace BookStore.Core.Entities
         private SalesCard? salesCard;
         private PercentCoupon? percentCoupon;
         private readonly List<AmountCoupon> amountCoupons = [];
+        private CumulativeDiscount? cumulativeDiscount;
 
         public SalesCard? SetSalesCard(SalesCard card)
         {
@@ -89,6 +90,9 @@ namespace BookStore.Core.Entities
             if (amountCoupons.Count > 0)
                 strategies.Add(new CouponAmountDiscount());
 
+            if (cumulativeDiscount != null)
+                strategies.Add(cumulativeDiscount);
+
             return new CompositeDiscount(strategies);
         }
 
@@ -129,6 +133,9 @@ namespace BookStore.Core.Entities
             descriptions.AddRange(amountCoupons.Select(c =>
                 $"Купон #{c.Name} (-{c.DiscountAmount} руб.)"));
 
+            if (cumulativeDiscount != null)
+                descriptions.Add(cumulativeDiscount.Description);
+
             return descriptions.Count == 0
                 ? "Без скидки"
                 : string.Join(" + ", descriptions);
@@ -162,6 +169,11 @@ namespace BookStore.Core.Entities
 
             amountCoupons.Remove(coupon);
             return true;
+        }
+
+        public void SetCumulativeDiscount(decimal totalSpent)
+        {
+            cumulativeDiscount = new CumulativeDiscount(totalSpent);
         }
     }
 
@@ -220,6 +232,37 @@ namespace BookStore.Core.Entities
                 total = Math.Max(0m, total - amount);
 
             return total;
+        }
+    }
+
+    public class CumulativeDiscount : IDiscount
+    {
+        private readonly decimal TotalSpent;
+
+        public string Description => "Накопительная скидка";
+
+        public CumulativeDiscount(decimal totalSpent)
+        {
+            TotalSpent = totalSpent;
+        }
+
+        public decimal ApplyDiscount(
+            decimal total,
+            decimal? salesCardPercent,
+            decimal? couponPercent,
+            List<decimal> amountDiscounts)
+        {
+            decimal discountPercent = TotalSpent switch
+            {
+                >= 1000m => 5m,
+                >= 500m => 3m,
+                >= 200m => 2m,
+                _ => 0m
+            };
+
+            decimal discount = total * discountPercent / 100m;
+
+            return Math.Max(0m, total - discount);
         }
     }
 }

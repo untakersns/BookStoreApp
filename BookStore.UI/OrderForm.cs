@@ -26,6 +26,8 @@ namespace BookStore.UI
         public Order? CreatedOrder { get; private set; }
         public string CustomerEmail => txtEmail.Text.Trim();
 
+        private readonly FileOrderRepository OrderRepository;
+
         public OrderForm(
             Cart cart,
             FileCardStore cardStore,
@@ -42,6 +44,11 @@ namespace BookStore.UI
 
             DiscountBuilder = new();
             DiscountFabric = new(DiscountBuilder, couponStore);
+            OrderRepository = new FileOrderRepository(
+                Path.Combine(
+                AppContext.BaseDirectory,
+                "Files",
+                "orders.txt"));
 
             rbPickup.Checked = true;
             btnConfirm.Enabled = false;
@@ -68,6 +75,8 @@ namespace BookStore.UI
             {
                 mtbPhone.Text = currentUser.Phone[4..];
                 cbFindCard.Checked = true;
+                DiscountBuilder.SetCumulativeDiscount(
+                    OrderRepository.GetTotalSpentByPhone(currentUser.Phone));
             }
 
             UpdateDelivery();

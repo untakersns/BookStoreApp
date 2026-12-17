@@ -5,13 +5,14 @@ using System.Security.Cryptography;
 
 namespace BookStore.UI
 {
-    public partial class Form1 : Form
+    public partial class BookStore : Form
     {
         private List<Book> books = [];
         private readonly Cart cart = new();
         private readonly BindingSource cartBindingSource = [];
         private readonly BindingSource booksBindingSource = [];
         private readonly BindingSource wishListBindingSource = [];
+        private readonly BindingSource orderHistoryBindingSource = [];
         private bool booksAscending = true;
         private bool cartAscending = true;
         private FileCardStore cardStore;
@@ -27,18 +28,27 @@ namespace BookStore.UI
                 "Files",
                 "wishlist.txt"));
 
+        private readonly FileOrderRepository orderRepository =
+            new(Path.Combine(
+                AppContext.BaseDirectory,
+                "Files",
+                "orders.txt"));
+
         private readonly FileUserRepository userRepository = new("Files/users.txt");
 
-        public Form1()
+        public BookStore()
         {
             InitializeComponent();
+            tabControlMain.TabPages.Remove(tabPageOrderHistory);
 
             dgvBooks.AutoGenerateColumns = false;
             dgvCart.AutoGenerateColumns = false;
             dgvWishList.AutoGenerateColumns = false;
+            dgvOrderHistory.AutoGenerateColumns = false;
 
             dgvCart.DataSource = cartBindingSource;
             dgvWishList.DataSource = wishListBindingSource;
+            dgvOrderHistory.DataSource = orderHistoryBindingSource;
 
             dgvBooks.SelectionChanged += dgvBooks_SelectionChanged!;
 
@@ -415,6 +425,23 @@ namespace BookStore.UI
 
             string invoiceText = Order_Formatting.SchetFaktura(order);
 
+            if (_currentUser != null)
+            {
+                string itemsSummary = string.Join(", ",
+                    order.Cart.Items.Select(item =>
+                        $"{item.Title} (x{item.Quantity})"));
+
+                OrderRecord record = new(
+                    Guid.NewGuid().ToString(),
+                    _currentUser.Phone,
+                    DateTime.Now,
+                    itemsSummary,
+                    order.BooksCost - order.DiscountAmount,
+                    invoiceText);
+
+                orderRepository.SaveOrder(record);
+            }
+
             using InvoiceForm invoiceForm = new(invoiceText, customerEmail);
             invoiceForm.ShowDialog(this);
 
@@ -429,6 +456,7 @@ namespace BookStore.UI
                 .ToList();
 
             LoadWishList();
+            LoadOrderHistory();
 
             FilterBooks();
 
@@ -444,6 +472,7 @@ namespace BookStore.UI
             {
                 _currentUser = logicForm.CurrentUser;
                 LoadWishList();
+                LoadOrderHistory();
                 UpdateUserMenu();
             }
         }
@@ -452,6 +481,7 @@ namespace BookStore.UI
         {
             _currentUser = null;
             LoadWishList();
+            LoadOrderHistory();
             UpdateUserMenu();
         }
 
@@ -480,6 +510,18 @@ namespace BookStore.UI
 
             menuAdminPanel.Visible =
                 _currentUser.Role == UserRole.Admin;
+
+            bool isCustomer = _currentUser?.Role == UserRole.Customer;
+
+            if (isCustomer)
+            {
+                if (!tabControlMain.TabPages.Contains(tabPageOrderHistory))
+                    tabControlMain.TabPages.Add(tabPageOrderHistory);
+            }
+            else
+            {
+                tabControlMain.TabPages.Remove(tabPageOrderHistory);
+            }
         }
 
         private void LoadWishList()
@@ -622,6 +664,72 @@ namespace BookStore.UI
                 "Избранное",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
+        }
+
+        private void LoadOrderHistory()
+        {
+            orderHistoryBindingSource.DataSource =
+                _currentUser == null
+                    ? new List<OrderRecord>()
+                    : orderRepository.GetOrdersByPhone(_currentUser.Phone);
+
+            orderHistoryBindingSource.ResetBindings(false);
+            UpdateLoyaltyInfo();
+        }
+
+        private void UpdateLoyaltyInfo()
+        {
+            if (_currentUser?.Role != UserRole.Customer)
+            {
+                lblLoyaltyStatus.Text = "Уровень: —";
+                lblTotalSpent.Text = "Всего покупок: 0,00 BYN";
+                lblNextLevel.Text = "";
+                progressBarLoyalty.Value = 0;
+                return;
+            }
+
+            decimal totalSpent =
+                orderRepository.GetTotalSpentByPhone(_currentUser.Phone);
+
+            lblTotalSpent.Text =
+                $"Всего покупок: {totalSpent:N2} BYN";
+
+            decimal nextLevel;
+            decimal progress;
+
+            if (totalSpent >= 1000m)
+            {
+                lblLoyaltyStatus.Text = "Уровень: Платиновый (5%)";
+                lblNextLevel.Text = "Достигнут максимальный уровень!";
+                progress = 100;
+            }
+            else if (totalSpent >= 500m)
+            {
+                lblLoyaltyStatus.Text = "Уровень: Золотой (3%)";
+                nextLevel = 1000m;
+                lblNextLevel.Text =
+                    $"До следующего уровня: {nextLevel - totalSpent:N2} BYN";
+                progress = (totalSpent - 500m) / 500m * 100m;
+            }
+            else if (totalSpent >= 200m)
+            {
+                lblLoyaltyStatus.Text = "Уровень: Серебряный (2%)";
+                nextLevel = 500m;
+                lblNextLevel.Text =
+                    $"До следующего уровня: {nextLevel - totalSpent:N2} BYN";
+                progress = (totalSpent - 200m) / 300m * 100m;
+            }
+            else
+            {
+                lblLoyaltyStatus.Text = "Уровень: Базовый (0%)";
+                nextLevel = 200m;
+                lblNextLevel.Text =
+                    $"До следующего уровня: {nextLevel - totalSpent:N2} BYN";
+                progress = totalSpent / 200m * 100m;
+            }
+
+            progressBarLoyalty.Value = Math.Clamp(
+                (int)progress, 0, 100);
         }
     }
 }

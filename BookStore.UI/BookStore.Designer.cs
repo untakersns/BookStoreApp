@@ -1,6 +1,6 @@
 ﻿namespace BookStore.UI
 {
-    partial class Form1
+    partial class BookStore
     {
         /// <summary>
         ///  Required designer variable.
@@ -81,6 +81,17 @@
             colWishAuthor = new DataGridViewTextBoxColumn();
             colWishPrice = new DataGridViewTextBoxColumn();
             colWishRemaining = new DataGridViewTextBoxColumn();
+            tabPageOrderHistory = new TabPage();
+            panelLoyalty = new Panel();
+            progressBarLoyalty = new ProgressBar();
+            lblNextLevel = new Label();
+            lblTotalSpent = new Label();
+            lblLoyaltyStatus = new Label();
+            dgvOrderHistory = new DataGridView();
+            colOrderId = new DataGridViewTextBoxColumn();
+            colOrderDate = new DataGridViewTextBoxColumn();
+            colOrderItems = new DataGridViewTextBoxColumn();
+            colOrderAmount = new DataGridViewTextBoxColumn();
             menuStripMain = new MenuStrip();
             menuUser = new ToolStripMenuItem();
             menuLogin = new ToolStripMenuItem();
@@ -99,6 +110,9 @@
             ((System.ComponentModel.ISupportInitialize)dgvCart).BeginInit();
             tabWishList.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvWishList).BeginInit();
+            tabPageOrderHistory.SuspendLayout();
+            panelLoyalty.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvOrderHistory).BeginInit();
             menuStripMain.SuspendLayout();
             SuspendLayout();
             // 
@@ -236,6 +250,7 @@
             tabControlMain.Controls.Add(tabPageCatalog);
             tabControlMain.Controls.Add(tabPageCart);
             tabControlMain.Controls.Add(tabWishList);
+            tabControlMain.Controls.Add(tabPageOrderHistory);
             tabControlMain.Location = new Point(0, 31);
             tabControlMain.Name = "tabControlMain";
             tabControlMain.SelectedIndex = 0;
@@ -649,6 +664,119 @@
             colWishRemaining.Name = "colWishRemaining";
             colWishRemaining.ReadOnly = true;
             // 
+            // tabPageOrderHistory
+            // 
+            tabPageOrderHistory.Controls.Add(panelLoyalty);
+            tabPageOrderHistory.Controls.Add(dgvOrderHistory);
+            tabPageOrderHistory.Location = new Point(4, 28);
+            tabPageOrderHistory.Name = "tabPageOrderHistory";
+            tabPageOrderHistory.Padding = new Padding(3);
+            tabPageOrderHistory.Size = new Size(1174, 673);
+            tabPageOrderHistory.TabIndex = 3;
+            tabPageOrderHistory.Text = "История заказов";
+            tabPageOrderHistory.UseVisualStyleBackColor = true;
+            // 
+            // panelLoyalty
+            // 
+            panelLoyalty.Controls.Add(progressBarLoyalty);
+            panelLoyalty.Controls.Add(lblNextLevel);
+            panelLoyalty.Controls.Add(lblTotalSpent);
+            panelLoyalty.Controls.Add(lblLoyaltyStatus);
+            panelLoyalty.Dock = DockStyle.Top;
+            panelLoyalty.Location = new Point(3, 3);
+            panelLoyalty.Name = "panelLoyalty";
+            panelLoyalty.Size = new Size(1168, 141);
+            panelLoyalty.TabIndex = 1;
+            // 
+            // progressBarLoyalty
+            // 
+            progressBarLoyalty.Location = new Point(5, 77);
+            progressBarLoyalty.Name = "progressBarLoyalty";
+            progressBarLoyalty.Size = new Size(1160, 28);
+            progressBarLoyalty.TabIndex = 1;
+            // 
+            // lblNextLevel
+            // 
+            lblNextLevel.AutoSize = true;
+            lblNextLevel.Location = new Point(5, 108);
+            lblNextLevel.Name = "lblNextLevel";
+            lblNextLevel.Size = new Size(202, 20);
+            lblNextLevel.TabIndex = 0;
+            lblNextLevel.Text = "До следующего уровня: 200";
+            // 
+            // lblTotalSpent
+            // 
+            lblTotalSpent.AutoSize = true;
+            lblTotalSpent.Location = new Point(5, 39);
+            lblTotalSpent.Name = "lblTotalSpent";
+            lblTotalSpent.Size = new Size(143, 20);
+            lblTotalSpent.TabIndex = 0;
+            lblTotalSpent.Text = "Всего покупок: 0,00";
+            // 
+            // lblLoyaltyStatus
+            // 
+            lblLoyaltyStatus.AutoSize = true;
+            lblLoyaltyStatus.Location = new Point(5, 3);
+            lblLoyaltyStatus.Name = "lblLoyaltyStatus";
+            lblLoyaltyStatus.Size = new Size(137, 20);
+            lblLoyaltyStatus.TabIndex = 0;
+            lblLoyaltyStatus.Text = "Уровень: Базовый";
+            // 
+            // dgvOrderHistory
+            // 
+            dgvOrderHistory.AllowUserToAddRows = false;
+            dgvOrderHistory.AllowUserToDeleteRows = false;
+            dgvOrderHistory.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvOrderHistory.BackgroundColor = Color.White;
+            dgvOrderHistory.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvOrderHistory.Columns.AddRange(new DataGridViewColumn[] { colOrderId, colOrderDate, colOrderItems, colOrderAmount });
+            dgvOrderHistory.Dock = DockStyle.Fill;
+            dgvOrderHistory.Location = new Point(3, 3);
+            dgvOrderHistory.MultiSelect = false;
+            dgvOrderHistory.Name = "dgvOrderHistory";
+            dgvOrderHistory.ReadOnly = true;
+            dgvOrderHistory.RowHeadersVisible = false;
+            dgvOrderHistory.RowHeadersWidth = 49;
+            dgvOrderHistory.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvOrderHistory.Size = new Size(1168, 667);
+            dgvOrderHistory.TabIndex = 0;
+            // 
+            // colOrderId
+            // 
+            colOrderId.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            colOrderId.DataPropertyName = "OrderId";
+            colOrderId.HeaderText = "Номер заказа";
+            colOrderId.MinimumWidth = 6;
+            colOrderId.Name = "colOrderId";
+            colOrderId.ReadOnly = true;
+            // 
+            // colOrderDate
+            // 
+            colOrderDate.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            colOrderDate.DataPropertyName = "OrderDate";
+            colOrderDate.HeaderText = "Дата";
+            colOrderDate.MinimumWidth = 6;
+            colOrderDate.Name = "colOrderDate";
+            colOrderDate.ReadOnly = true;
+            // 
+            // colOrderItems
+            // 
+            colOrderItems.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            colOrderItems.DataPropertyName = "ItemsSummary";
+            colOrderItems.HeaderText = "Состав заказа";
+            colOrderItems.MinimumWidth = 6;
+            colOrderItems.Name = "colOrderItems";
+            colOrderItems.ReadOnly = true;
+            // 
+            // colOrderAmount
+            // 
+            colOrderAmount.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            colOrderAmount.DataPropertyName = "FinalAmount";
+            colOrderAmount.HeaderText = "Сумма";
+            colOrderAmount.MinimumWidth = 6;
+            colOrderAmount.Name = "colOrderAmount";
+            colOrderAmount.ReadOnly = true;
+            // 
             // menuStripMain
             // 
             menuStripMain.ImageScalingSize = new Size(19, 19);
@@ -689,7 +817,7 @@
             menuAdminPanel.Visible = false;
             menuAdminPanel.Click += menuAdminPanel_Click;
             // 
-            // Form1
+            // BookStore
             // 
             AutoScaleDimensions = new SizeF(8F, 19F);
             AutoScaleMode = AutoScaleMode.Font;
@@ -699,7 +827,7 @@
             MainMenuStrip = menuStripMain;
             MaximumSize = new Size(1200, 784);
             MinimumSize = new Size(1000, 650);
-            Name = "Form1";
+            Name = "BookStore";
             Text = "BookStore";
             Load += Form1_Load;
             panelCatalog.ResumeLayout(false);
@@ -717,6 +845,10 @@
             ((System.ComponentModel.ISupportInitialize)dgvCart).EndInit();
             tabWishList.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvWishList).EndInit();
+            tabPageOrderHistory.ResumeLayout(false);
+            panelLoyalty.ResumeLayout(false);
+            panelLoyalty.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvOrderHistory).EndInit();
             menuStripMain.ResumeLayout(false);
             menuStripMain.PerformLayout();
             ResumeLayout(false);
@@ -783,5 +915,16 @@
         private DataGridViewTextBoxColumn colWishRemaining;
         private Button btnMoveToCart;
         private Button btnRemoveFromWishList;
+        private TabPage tabPageOrderHistory;
+        private DataGridView dgvOrderHistory;
+        private DataGridViewTextBoxColumn colOrderId;
+        private DataGridViewTextBoxColumn colOrderDate;
+        private DataGridViewTextBoxColumn colOrderItems;
+        private DataGridViewTextBoxColumn colOrderAmount;
+        private Panel panelLoyalty;
+        private Label lblLoyaltyStatus;
+        private Label lblTotalSpent;
+        private ProgressBar progressBarLoyalty;
+        private Label lblNextLevel;
     }
 }

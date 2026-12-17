@@ -1,0 +1,32 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace BookStore.Core.Entities
+{
+    public class OrderRecord
+    {
+        public string OrderId { get; private set; }
+        public string CustomerPhone { get; private set; }
+        public DateTime OrderDate { get; private set; }
+        public string ItemsSummary { get; private set; }
+        public decimal FinalAmount { get; private set; }
+        public string InvoiceText { get; private set; }
+
+        public OrderRecord(
+            string orderId,
+            string customerPhone,
+            DateTime orderDate,
+            string itemsSummary,
+            decimal finalAmount,
+            string invoiceText)
+        {
+            OrderId = orderId;
+            CustomerPhone = customerPhone;
+            OrderDate = orderDate;
+            ItemsSummary = itemsSummary;
+            FinalAmount = finalAmount;
+            InvoiceText = invoiceText;
+        }
+    }
+}
