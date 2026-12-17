@@ -425,22 +425,23 @@ namespace BookStore.UI
 
             string invoiceText = Order_Formatting.SchetFaktura(order);
 
-            if (_currentUser != null)
-            {
-                string itemsSummary = string.Join(", ",
+            string customerPhone = _currentUser?.Phone
+                    ?? order.Delivery.PhoneNumber;
+
+            string itemsSummary = string.Join(", ",
                     order.Cart.Items.Select(item =>
                         $"{item.Title} (x{item.Quantity})"));
 
                 OrderRecord record = new(
                     Guid.NewGuid().ToString(),
-                    _currentUser.Phone,
+                    customerPhone,
                     DateTime.Now,
                     itemsSummary,
                     order.BooksCost - order.DiscountAmount,
                     invoiceText);
 
                 orderRepository.SaveOrder(record);
-            }
+            
 
             using InvoiceForm invoiceForm = new(invoiceText, customerEmail);
             invoiceForm.ShowDialog(this);
@@ -730,6 +731,51 @@ namespace BookStore.UI
 
             progressBarLoyalty.Value = Math.Clamp(
                 (int)progress, 0, 100);
+        }
+
+        private void btnFilterOrderDate_Click(object sender, EventArgs e)
+        {
+            if (_currentUser == null)
+                return;
+
+            List<OrderRecord> orders =
+                orderRepository.GetOrdersByPhone(_currentUser.Phone);
+
+            orderHistoryBindingSource.DataSource = orders
+                .Where(order => order.OrderDate.Date == dtpOrderDate.Value.Date)
+                .ToList();
+
+            orderHistoryBindingSource.ResetBindings(false);
+        }
+
+        private void btnResetOrderDate_Click(object sender, EventArgs e)
+        {
+            LoadOrderHistory();
+        }
+
+        private void btnOpenInvoice_Click(object sender, EventArgs e)
+        {
+            OpenSelectedInvoice();
+        }
+
+        private void dgvOrderHistory_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0)
+                return;
+
+            OpenSelectedInvoice();
+        }
+
+        private void OpenSelectedInvoice()
+        {
+            if (orderHistoryBindingSource.Current is not OrderRecord selectedOrder)
+                return;
+
+            using InvoiceForm invoiceForm = new(
+                selectedOrder.InvoiceText,
+                "");
+
+            invoiceForm.ShowDialog(this);
         }
     }
 }

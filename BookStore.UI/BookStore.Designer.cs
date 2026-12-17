@@ -82,6 +82,9 @@
             colWishPrice = new DataGridViewTextBoxColumn();
             colWishRemaining = new DataGridViewTextBoxColumn();
             tabPageOrderHistory = new TabPage();
+            btnResetOrderDate = new Button();
+            btnFilterOrderDate = new Button();
+            dtpOrderDate = new DateTimePicker();
             panelLoyalty = new Panel();
             progressBarLoyalty = new ProgressBar();
             lblNextLevel = new Label();
@@ -97,6 +100,7 @@
             menuLogin = new ToolStripMenuItem();
             menuLogout = new ToolStripMenuItem();
             menuAdminPanel = new ToolStripMenuItem();
+            btnOpenInvoice = new Button();
             panelCatalog.SuspendLayout();
             panelSearch.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvBooks).BeginInit();
@@ -666,6 +670,10 @@
             // 
             // tabPageOrderHistory
             // 
+            tabPageOrderHistory.Controls.Add(btnOpenInvoice);
+            tabPageOrderHistory.Controls.Add(btnResetOrderDate);
+            tabPageOrderHistory.Controls.Add(btnFilterOrderDate);
+            tabPageOrderHistory.Controls.Add(dtpOrderDate);
             tabPageOrderHistory.Controls.Add(panelLoyalty);
             tabPageOrderHistory.Controls.Add(dgvOrderHistory);
             tabPageOrderHistory.Location = new Point(4, 28);
@@ -675,6 +683,33 @@
             tabPageOrderHistory.TabIndex = 3;
             tabPageOrderHistory.Text = "История заказов";
             tabPageOrderHistory.UseVisualStyleBackColor = true;
+            // 
+            // btnResetOrderDate
+            // 
+            btnResetOrderDate.Location = new Point(363, 150);
+            btnResetOrderDate.Name = "btnResetOrderDate";
+            btnResetOrderDate.Size = new Size(90, 28);
+            btnResetOrderDate.TabIndex = 3;
+            btnResetOrderDate.Text = "Сбросить";
+            btnResetOrderDate.UseVisualStyleBackColor = true;
+            btnResetOrderDate.Click += btnResetOrderDate_Click;
+            // 
+            // btnFilterOrderDate
+            // 
+            btnFilterOrderDate.Location = new Point(254, 150);
+            btnFilterOrderDate.Name = "btnFilterOrderDate";
+            btnFilterOrderDate.Size = new Size(103, 28);
+            btnFilterOrderDate.TabIndex = 3;
+            btnFilterOrderDate.Text = "Применить";
+            btnFilterOrderDate.UseVisualStyleBackColor = true;
+            btnFilterOrderDate.Click += btnFilterOrderDate_Click;
+            // 
+            // dtpOrderDate
+            // 
+            dtpOrderDate.Location = new Point(8, 152);
+            dtpOrderDate.Name = "dtpOrderDate";
+            dtpOrderDate.Size = new Size(240, 26);
+            dtpOrderDate.TabIndex = 2;
             // 
             // panelLoyalty
             // 
@@ -730,16 +765,17 @@
             dgvOrderHistory.BackgroundColor = Color.White;
             dgvOrderHistory.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvOrderHistory.Columns.AddRange(new DataGridViewColumn[] { colOrderId, colOrderDate, colOrderItems, colOrderAmount });
-            dgvOrderHistory.Dock = DockStyle.Fill;
-            dgvOrderHistory.Location = new Point(3, 3);
+            dgvOrderHistory.Dock = DockStyle.Bottom;
+            dgvOrderHistory.Location = new Point(3, 184);
             dgvOrderHistory.MultiSelect = false;
             dgvOrderHistory.Name = "dgvOrderHistory";
             dgvOrderHistory.ReadOnly = true;
             dgvOrderHistory.RowHeadersVisible = false;
             dgvOrderHistory.RowHeadersWidth = 49;
             dgvOrderHistory.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvOrderHistory.Size = new Size(1168, 667);
+            dgvOrderHistory.Size = new Size(1168, 486);
             dgvOrderHistory.TabIndex = 0;
+            dgvOrderHistory.CellDoubleClick += dgvOrderHistory_CellDoubleClick;
             // 
             // colOrderId
             // 
@@ -816,6 +852,16 @@
             menuAdminPanel.Text = "Панель администратора";
             menuAdminPanel.Visible = false;
             menuAdminPanel.Click += menuAdminPanel_Click;
+            // 
+            // btnOpenInvoice
+            // 
+            btnOpenInvoice.Location = new Point(1013, 150);
+            btnOpenInvoice.Name = "btnOpenInvoice";
+            btnOpenInvoice.Size = new Size(153, 28);
+            btnOpenInvoice.TabIndex = 4;
+            btnOpenInvoice.Text = "Открыть чек";
+            btnOpenInvoice.UseVisualStyleBackColor = true;
+            btnOpenInvoice.Click += btnOpenInvoice_Click;
             // 
             // BookStore
             // 
@@ -926,5 +972,9 @@
         private Label lblTotalSpent;
         private ProgressBar progressBarLoyalty;
         private Label lblNextLevel;
+        private DateTimePicker dtpOrderDate;
+        private Button btnFilterOrderDate;
+        private Button btnResetOrderDate;
+        private Button btnOpenInvoice;
     }
 }

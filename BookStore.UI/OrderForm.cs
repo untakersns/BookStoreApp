@@ -27,6 +27,7 @@ namespace BookStore.UI
         public string CustomerEmail => txtEmail.Text.Trim();
 
         private readonly FileOrderRepository OrderRepository;
+        private decimal totalSpent;
 
         public OrderForm(
             Cart cart,
@@ -75,8 +76,9 @@ namespace BookStore.UI
             {
                 mtbPhone.Text = currentUser.Phone[4..];
                 cbFindCard.Checked = true;
-                DiscountBuilder.SetCumulativeDiscount(
-                    OrderRepository.GetTotalSpentByPhone(currentUser.Phone));
+
+                totalSpent = OrderRepository.GetTotalSpentByPhone(currentUser.Phone);
+                DiscountBuilder.SetCumulativeDiscount(totalSpent);
             }
 
             UpdateDelivery();
@@ -222,6 +224,20 @@ namespace BookStore.UI
                     lbDiscounts.Items.Add(
                         $"Купон #{amount.Name} (-{amount.DiscountAmount} руб.)");
                 }
+            }
+
+            decimal loyaltyDiscount = totalSpent switch
+            {
+                >= 1000m => 5m,
+                >= 500m => 3m,
+                >= 200m => 2m,
+                _ => 0m
+            };
+
+            if (loyaltyDiscount > 0)
+            {
+                lbDiscounts.Items.Add(
+                    $"Скидка за лояльность (-{loyaltyDiscount}%)");
             }
 
             UpdateOrderCost();
