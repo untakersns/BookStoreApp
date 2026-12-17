@@ -44,6 +44,7 @@
             tabPageCatalog = new TabPage();
             panelDetails = new Panel();
             groupBoxBook = new GroupBox();
+            btnAddToWishList = new Button();
             btnAddToCart = new Button();
             numericQuantity = new NumericUpDown();
             textBoxAnnotation = new TextBox();
@@ -72,6 +73,14 @@
             colCartPrice = new DataGridViewTextBoxColumn();
             colCartQuantity = new DataGridViewTextBoxColumn();
             colCartTotal = new DataGridViewTextBoxColumn();
+            tabWishList = new TabPage();
+            btnMoveToCart = new Button();
+            btnRemoveFromWishList = new Button();
+            dgvWishList = new DataGridView();
+            colWishName = new DataGridViewTextBoxColumn();
+            colWishAuthor = new DataGridViewTextBoxColumn();
+            colWishPrice = new DataGridViewTextBoxColumn();
+            colWishRemaining = new DataGridViewTextBoxColumn();
             menuStripMain = new MenuStrip();
             menuUser = new ToolStripMenuItem();
             menuLogin = new ToolStripMenuItem();
@@ -88,6 +97,8 @@
             ((System.ComponentModel.ISupportInitialize)pictureBoxCover).BeginInit();
             tabPageCart.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvCart).BeginInit();
+            tabWishList.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvWishList).BeginInit();
             menuStripMain.SuspendLayout();
             SuspendLayout();
             // 
@@ -224,6 +235,7 @@
             // 
             tabControlMain.Controls.Add(tabPageCatalog);
             tabControlMain.Controls.Add(tabPageCart);
+            tabControlMain.Controls.Add(tabWishList);
             tabControlMain.Location = new Point(0, 31);
             tabControlMain.Name = "tabControlMain";
             tabControlMain.SelectedIndex = 0;
@@ -254,6 +266,7 @@
             // 
             // groupBoxBook
             // 
+            groupBoxBook.Controls.Add(btnAddToWishList);
             groupBoxBook.Controls.Add(btnAddToCart);
             groupBoxBook.Controls.Add(numericQuantity);
             groupBoxBook.Controls.Add(textBoxAnnotation);
@@ -278,11 +291,21 @@
             groupBoxBook.TabStop = false;
             groupBoxBook.Text = "Информация о книге";
             // 
+            // btnAddToWishList
+            // 
+            btnAddToWishList.Location = new Point(13, 301);
+            btnAddToWishList.Name = "btnAddToWishList";
+            btnAddToWishList.Size = new Size(208, 26);
+            btnAddToWishList.TabIndex = 8;
+            btnAddToWishList.Text = "В избранное";
+            btnAddToWishList.UseVisualStyleBackColor = true;
+            btnAddToWishList.Click += btnAddToWishList_Click;
+            // 
             // btnAddToCart
             // 
-            btnAddToCart.Location = new Point(13, 310);
+            btnAddToCart.Location = new Point(13, 328);
             btnAddToCart.Name = "btnAddToCart";
-            btnAddToCart.Size = new Size(208, 44);
+            btnAddToCart.Size = new Size(208, 26);
             btnAddToCart.TabIndex = 8;
             btnAddToCart.Text = "Добавить в корзину";
             btnAddToCart.UseVisualStyleBackColor = true;
@@ -542,6 +565,90 @@
             colCartTotal.Name = "colCartTotal";
             colCartTotal.ReadOnly = true;
             // 
+            // tabWishList
+            // 
+            tabWishList.Controls.Add(btnMoveToCart);
+            tabWishList.Controls.Add(btnRemoveFromWishList);
+            tabWishList.Controls.Add(dgvWishList);
+            tabWishList.Location = new Point(4, 28);
+            tabWishList.Name = "tabWishList";
+            tabWishList.Padding = new Padding(3);
+            tabWishList.Size = new Size(1174, 673);
+            tabWishList.TabIndex = 2;
+            tabWishList.Text = "Избранное";
+            tabWishList.UseVisualStyleBackColor = true;
+            // 
+            // btnMoveToCart
+            // 
+            btnMoveToCart.Location = new Point(722, 529);
+            btnMoveToCart.Name = "btnMoveToCart";
+            btnMoveToCart.Size = new Size(259, 66);
+            btnMoveToCart.TabIndex = 1;
+            btnMoveToCart.Text = "Добавить в корзину";
+            btnMoveToCart.UseVisualStyleBackColor = true;
+            btnMoveToCart.Click += btnMoveToCart_Click;
+            // 
+            // btnRemoveFromWishList
+            // 
+            btnRemoveFromWishList.Location = new Point(170, 529);
+            btnRemoveFromWishList.Name = "btnRemoveFromWishList";
+            btnRemoveFromWishList.Size = new Size(259, 66);
+            btnRemoveFromWishList.TabIndex = 1;
+            btnRemoveFromWishList.Text = "Удалить из избранного";
+            btnRemoveFromWishList.UseVisualStyleBackColor = true;
+            btnRemoveFromWishList.Click += btnRemoveFromWishList_Click;
+            // 
+            // dgvWishList
+            // 
+            dgvWishList.AllowUserToAddRows = false;
+            dgvWishList.AllowUserToResizeColumns = false;
+            dgvWishList.AllowUserToResizeRows = false;
+            dgvWishList.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvWishList.BackgroundColor = Color.White;
+            dgvWishList.ColumnHeadersHeight = 28;
+            dgvWishList.Columns.AddRange(new DataGridViewColumn[] { colWishName, colWishAuthor, colWishPrice, colWishRemaining });
+            dgvWishList.Location = new Point(8, 6);
+            dgvWishList.MultiSelect = false;
+            dgvWishList.Name = "dgvWishList";
+            dgvWishList.ReadOnly = true;
+            dgvWishList.RowHeadersVisible = false;
+            dgvWishList.RowHeadersWidth = 49;
+            dgvWishList.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvWishList.Size = new Size(1163, 460);
+            dgvWishList.TabIndex = 0;
+            // 
+            // colWishName
+            // 
+            colWishName.DataPropertyName = "Name";
+            colWishName.HeaderText = "Название";
+            colWishName.MinimumWidth = 6;
+            colWishName.Name = "colWishName";
+            colWishName.ReadOnly = true;
+            // 
+            // colWishAuthor
+            // 
+            colWishAuthor.DataPropertyName = "Author";
+            colWishAuthor.HeaderText = "Автор";
+            colWishAuthor.MinimumWidth = 6;
+            colWishAuthor.Name = "colWishAuthor";
+            colWishAuthor.ReadOnly = true;
+            // 
+            // colWishPrice
+            // 
+            colWishPrice.DataPropertyName = "Price";
+            colWishPrice.HeaderText = "Цена";
+            colWishPrice.MinimumWidth = 6;
+            colWishPrice.Name = "colWishPrice";
+            colWishPrice.ReadOnly = true;
+            // 
+            // colWishRemaining
+            // 
+            colWishRemaining.DataPropertyName = "Remaining";
+            colWishRemaining.HeaderText = "Наличие";
+            colWishRemaining.MinimumWidth = 6;
+            colWishRemaining.Name = "colWishRemaining";
+            colWishRemaining.ReadOnly = true;
+            // 
             // menuStripMain
             // 
             menuStripMain.ImageScalingSize = new Size(19, 19);
@@ -608,6 +715,8 @@
             ((System.ComponentModel.ISupportInitialize)pictureBoxCover).EndInit();
             tabPageCart.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvCart).EndInit();
+            tabWishList.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dgvWishList).EndInit();
             menuStripMain.ResumeLayout(false);
             menuStripMain.PerformLayout();
             ResumeLayout(false);
@@ -665,5 +774,14 @@
         private ToolStripMenuItem menuAdminPanel;
         private ToolStripMenuItem menuLogin;
         private ToolStripMenuItem menuLogout;
+        private Button btnAddToWishList;
+        private TabPage tabWishList;
+        private DataGridView dgvWishList;
+        private DataGridViewTextBoxColumn colWishName;
+        private DataGridViewTextBoxColumn colWishAuthor;
+        private DataGridViewTextBoxColumn colWishPrice;
+        private DataGridViewTextBoxColumn colWishRemaining;
+        private Button btnMoveToCart;
+        private Button btnRemoveFromWishList;
     }
 }

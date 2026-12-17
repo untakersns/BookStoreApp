@@ -11,6 +11,7 @@ namespace BookStore.UI
         private readonly Cart cart = new();
         private readonly BindingSource cartBindingSource = [];
         private readonly BindingSource booksBindingSource = [];
+        private readonly BindingSource wishListBindingSource = [];
         private bool booksAscending = true;
         private bool cartAscending = true;
         private FileCardStore cardStore;
@@ -18,6 +19,13 @@ namespace BookStore.UI
 
         private readonly FileLoadCatalog loader = new("Files/books.txt");
         private User? _currentUser;
+        private WishList wishList = new();
+
+        private readonly FileWishListRepository wishListRepository =
+            new(Path.Combine(
+                AppContext.BaseDirectory,
+                "Files",
+                "wishlist.txt"));
 
         private readonly FileUserRepository userRepository = new("Files/users.txt");
 
@@ -26,9 +34,11 @@ namespace BookStore.UI
             InitializeComponent();
 
             dgvBooks.AutoGenerateColumns = false;
-
             dgvCart.AutoGenerateColumns = false;
+            dgvWishList.AutoGenerateColumns = false;
+
             dgvCart.DataSource = cartBindingSource;
+            dgvWishList.DataSource = wishListBindingSource;
 
             dgvBooks.SelectionChanged += dgvBooks_SelectionChanged!;
 
@@ -389,7 +399,7 @@ namespace BookStore.UI
                 return;
             }
 
-            string customerEmail= "";
+            string customerEmail = "";
 
             using OrderForm orderForm = new(
                 cart, cardStore, couponStore, loader, _currentUser);
@@ -418,6 +428,8 @@ namespace BookStore.UI
                 .OrderBy(b => b.Remaining == 0)
                 .ToList();
 
+            LoadWishList();
+
             FilterBooks();
 
             if (dgvBooks.CurrentRow?.DataBoundItem is Book selectedBook)
@@ -431,6 +443,7 @@ namespace BookStore.UI
             if (logicForm.ShowDialog(this) == DialogResult.OK)
             {
                 _currentUser = logicForm.CurrentUser;
+                LoadWishList();
                 UpdateUserMenu();
             }
         }
@@ -438,6 +451,7 @@ namespace BookStore.UI
         private void menuLogout_Click(object sender, EventArgs e)
         {
             _currentUser = null;
+            LoadWishList();
             UpdateUserMenu();
         }
 
@@ -466,6 +480,148 @@ namespace BookStore.UI
 
             menuAdminPanel.Visible =
                 _currentUser.Role == UserRole.Admin;
+        }
+
+        private void LoadWishList()
+        {
+            wishList.Clear();
+
+            if (_currentUser != null)
+            {
+                wishList = wishListRepository.LoadForUser(
+                    _currentUser.Phone,
+                    books);
+            }
+
+            RefreshWishList();
+        }
+
+        private void AddToWishList(Book book)
+        {
+            if (_currentUser == null)
+                return;
+
+            if (wishList.AddBook(book))
+            {
+                wishListRepository.SaveForUser(
+                    _currentUser.Phone,
+                    wishList);
+
+                RefreshWishList();
+            }
+        }
+
+        private void RemoveFromWishList(int bookId)
+        {
+            if (_currentUser == null)
+                return;
+
+            wishList.RemoveBook(bookId);
+
+            wishListRepository.SaveForUser(
+                _currentUser.Phone,
+                wishList);
+
+            RefreshWishList();
+        }
+
+        private void btnAddToWishList_Click(object sender, EventArgs e)
+        {
+            if (_currentUser == null)
+            {
+                MessageBox.Show(
+                    "Для добавления книг в избранное необходимо войти в аккаунт.",
+                    "Требуется авторизация",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
+
+            if (dgvBooks.CurrentRow?.DataBoundItem is not Book selectedBook)
+            {
+                btnAddToCart.Enabled = false;
+                numericQuantity.Enabled = false;
+                btnAddToWishList.Enabled = false;
+                return;
+            }
+
+            btnAddToWishList.Enabled = true;
+
+            if (wishList.Contains(selectedBook.Id))
+            {
+                MessageBox.Show(
+                    "Эта книга уже находится в избранном.",
+                    "Избранное",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
+
+            AddToWishList(selectedBook);
+
+            MessageBox.Show(
+                $"Книга «{selectedBook.Name}» добавлена в избранное.",
+                "Избранное",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
+
+        private void RefreshWishList()
+        {
+            wishListBindingSource.DataSource = wishList.Books.ToList();
+            wishListBindingSource.ResetBindings(false);
+        }
+
+        private void btnRemoveFromWishList_Click(object sender, EventArgs e)
+        {
+            if (dgvWishList.CurrentRow?.DataBoundItem is not Book selectedBook)
+                return;
+
+            RemoveFromWishList(selectedBook.Id);
+        }
+
+        private void btnMoveToCart_Click(object sender, EventArgs e)
+        {
+            if (dgvWishList.CurrentRow?.DataBoundItem is not Book selectedBook)
+                return;
+
+            Book? catalogBook = books.FirstOrDefault(
+                book => book.Id == selectedBook.Id);
+
+            if (catalogBook == null || catalogBook.Remaining <= cart.GetBookQuantity(catalogBook.Id))
+            {
+                MessageBox.Show(
+                    "Этой книги сейчас нет в наличии.",
+                    "Недостаточно книг",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            bool result = cart.AddBook(catalogBook, 1);
+
+            if (!result)
+            {
+                MessageBox.Show(
+                    "Не удалось добавить книгу в корзину.",
+                    "Ошибка",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            RemoveFromWishList(catalogBook.Id);
+
+            RefreshCart();
+
+            if (dgvBooks.CurrentRow?.DataBoundItem is Book currentBook)
+                UpdateQuantity(currentBook);
+
+            MessageBox.Show(
+                $"Книга «{catalogBook.Name}» перенесена в корзину.",
+                "Избранное",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
         }
     }
 }
