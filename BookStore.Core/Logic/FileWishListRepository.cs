@@ -9,11 +9,11 @@ namespace BookStore.Core.Logic
     {
         private string FilePath { get; set; } = filePath;
 
-        public WishList LoadForUser(string phone, List<Book> catalog)
+        public WishList LoadForUser(User user, List<Book> catalog)
         {
             WishList wishList = new();
 
-            if (!File.Exists(FilePath) || string.IsNullOrWhiteSpace(phone))
+            if (!File.Exists(FilePath) || string.IsNullOrWhiteSpace(user.Phone))
                 return wishList;
 
             var lines = File.ReadAllLines(FilePath)
@@ -26,7 +26,7 @@ namespace BookStore.Core.Logic
                 if (fields.Length < 2 ||
                     !string.Equals(
                         fields[0].Trim(),
-                        phone,
+                        user.Phone,
                         StringComparison.Ordinal))
                     continue;
 
@@ -43,9 +43,9 @@ namespace BookStore.Core.Logic
             return wishList;
         }
 
-        public void SaveForUser(string phone, WishList wishList)
+        public void SaveForUser(User user, WishList wishList)
         {
-            if (string.IsNullOrWhiteSpace(phone))
+            if (string.IsNullOrWhiteSpace(user.Phone))
                 return;
 
             List<string> lines = [];
@@ -60,7 +60,7 @@ namespace BookStore.Core.Logic
                         return fields.Length == 0 ||
                             !string.Equals(
                                 fields[0].Trim(),
-                                phone,
+                                user.Phone,
                                 StringComparison.Ordinal);
                     })
                     .ToList();
@@ -68,7 +68,7 @@ namespace BookStore.Core.Logic
 
             foreach (Book book in wishList.Books)
             {
-                lines.Add($"{phone};{book.Id}");
+                lines.Add($"{user.Phone};{book.Id}");
             }
 
             string tempPath = FilePath + ".tmp";

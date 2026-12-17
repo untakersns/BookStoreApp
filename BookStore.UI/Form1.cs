@@ -489,7 +489,7 @@ namespace BookStore.UI
             if (_currentUser != null)
             {
                 wishList = wishListRepository.LoadForUser(
-                    _currentUser.Phone,
+                    _currentUser,
                     books);
             }
 
@@ -504,7 +504,7 @@ namespace BookStore.UI
             if (wishList.AddBook(book))
             {
                 wishListRepository.SaveForUser(
-                    _currentUser.Phone,
+                    _currentUser,
                     wishList);
 
                 RefreshWishList();
@@ -519,7 +519,7 @@ namespace BookStore.UI
             wishList.RemoveBook(bookId);
 
             wishListRepository.SaveForUser(
-                _currentUser.Phone,
+                _currentUser,
                 wishList);
 
             RefreshWishList();
