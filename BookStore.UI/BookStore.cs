@@ -860,15 +860,11 @@ namespace BookStore.UI
 
         private void BookCard_CardClicked(object? sender, Book book)
         {
-            labelName.Text = book.Name;
-            labelAuthor.Text = book.Author;
-            labelGenre.Text = book.Genre;
-            labelPrice.Text = book.Price.ToString();
-            labelRemaining.Text = book.Remaining.ToString();
-            textBoxAnnotation.Text = book.Annotation;
-
-            LoadBookCover(book);
-            UpdateQuantity(book);
+            MessageBox.Show(
+                book.Annotation,
+                book.Name,
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
         }
 
         private void RefreshBookCards(List<Book> displayedBooks)
