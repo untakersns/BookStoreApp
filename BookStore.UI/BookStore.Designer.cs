@@ -82,6 +82,7 @@
             colWishPrice = new DataGridViewTextBoxColumn();
             colWishRemaining = new DataGridViewTextBoxColumn();
             tabPageOrderHistory = new TabPage();
+            btnOpenInvoice = new Button();
             btnResetOrderDate = new Button();
             btnFilterOrderDate = new Button();
             dtpOrderDate = new DateTimePicker();
@@ -100,7 +101,9 @@
             menuLogin = new ToolStripMenuItem();
             menuLogout = new ToolStripMenuItem();
             menuAdminPanel = new ToolStripMenuItem();
-            btnOpenInvoice = new Button();
+            rbTableView = new RadioButton();
+            rbCardView = new RadioButton();
+            flowLayoutPanelBooks = new FlowLayoutPanel();
             panelCatalog.SuspendLayout();
             panelSearch.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvBooks).BeginInit();
@@ -122,6 +125,7 @@
             // 
             // panelCatalog
             // 
+            panelCatalog.Controls.Add(flowLayoutPanelBooks);
             panelCatalog.Controls.Add(panelSearch);
             panelCatalog.Controls.Add(dgvBooks);
             panelCatalog.Dock = DockStyle.Left;
@@ -133,6 +137,8 @@
             // 
             // panelSearch
             // 
+            panelSearch.Controls.Add(rbCardView);
+            panelSearch.Controls.Add(rbTableView);
             panelSearch.Controls.Add(btnResetFilters);
             panelSearch.Controls.Add(cmbGenre);
             panelSearch.Controls.Add(txtSearch);
@@ -145,7 +151,7 @@
             // 
             // btnResetFilters
             // 
-            btnResetFilters.Location = new Point(507, 10);
+            btnResetFilters.Location = new Point(434, 8);
             btnResetFilters.Name = "btnResetFilters";
             btnResetFilters.Size = new Size(100, 28);
             btnResetFilters.TabIndex = 2;
@@ -157,15 +163,15 @@
             // 
             cmbGenre.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbGenre.FormattingEnabled = true;
-            cmbGenre.Location = new Point(321, 10);
+            cmbGenre.Location = new Point(305, 9);
             cmbGenre.Name = "cmbGenre";
-            cmbGenre.Size = new Size(180, 27);
+            cmbGenre.Size = new Size(123, 27);
             cmbGenre.TabIndex = 1;
             cmbGenre.SelectedIndexChanged += cmbGenre_SelectedIndexChanged;
             // 
             // txtSearch
             // 
-            txtSearch.Location = new Point(9, 11);
+            txtSearch.Location = new Point(3, 10);
             txtSearch.Name = "txtSearch";
             txtSearch.PlaceholderText = "Введите название или автор...";
             txtSearch.Size = new Size(296, 26);
@@ -684,6 +690,16 @@
             tabPageOrderHistory.Text = "История заказов";
             tabPageOrderHistory.UseVisualStyleBackColor = true;
             // 
+            // btnOpenInvoice
+            // 
+            btnOpenInvoice.Location = new Point(1013, 150);
+            btnOpenInvoice.Name = "btnOpenInvoice";
+            btnOpenInvoice.Size = new Size(153, 28);
+            btnOpenInvoice.TabIndex = 4;
+            btnOpenInvoice.Text = "Открыть чек";
+            btnOpenInvoice.UseVisualStyleBackColor = true;
+            btnOpenInvoice.Click += btnOpenInvoice_Click;
+            // 
             // btnResetOrderDate
             // 
             btnResetOrderDate.Location = new Point(363, 150);
@@ -853,15 +869,37 @@
             menuAdminPanel.Visible = false;
             menuAdminPanel.Click += menuAdminPanel_Click;
             // 
-            // btnOpenInvoice
+            // rbTableView
             // 
-            btnOpenInvoice.Location = new Point(1013, 150);
-            btnOpenInvoice.Name = "btnOpenInvoice";
-            btnOpenInvoice.Size = new Size(153, 28);
-            btnOpenInvoice.TabIndex = 4;
-            btnOpenInvoice.Text = "Открыть чек";
-            btnOpenInvoice.UseVisualStyleBackColor = true;
-            btnOpenInvoice.Click += btnOpenInvoice_Click;
+            rbTableView.AutoSize = true;
+            rbTableView.Font = new Font("Segoe UI", 7F);
+            rbTableView.Location = new Point(541, 4);
+            rbTableView.Name = "rbTableView";
+            rbTableView.Size = new Size(71, 19);
+            rbTableView.TabIndex = 3;
+            rbTableView.TabStop = true;
+            rbTableView.Text = "Таблица";
+            rbTableView.UseVisualStyleBackColor = true;
+            // 
+            // rbCardView
+            // 
+            rbCardView.AutoSize = true;
+            rbCardView.Font = new Font("Segoe UI", 7F);
+            rbCardView.Location = new Point(541, 26);
+            rbCardView.Name = "rbCardView";
+            rbCardView.Size = new Size(71, 19);
+            rbCardView.TabIndex = 3;
+            rbCardView.TabStop = true;
+            rbCardView.Text = "Витрина";
+            rbCardView.UseVisualStyleBackColor = true;
+            // 
+            // flowLayoutPanelBooks
+            // 
+            flowLayoutPanelBooks.AutoScroll = true;
+            flowLayoutPanelBooks.Location = new Point(10, 67);
+            flowLayoutPanelBooks.Name = "flowLayoutPanelBooks";
+            flowLayoutPanelBooks.Size = new Size(627, 600);
+            flowLayoutPanelBooks.TabIndex = 2;
             // 
             // BookStore
             // 
@@ -976,5 +1014,8 @@
         private Button btnFilterOrderDate;
         private Button btnResetOrderDate;
         private Button btnOpenInvoice;
+        private RadioButton rbTableView;
+        private RadioButton rbCardView;
+        private FlowLayoutPanel flowLayoutPanelBooks;
     }
 }
