@@ -432,13 +432,18 @@ namespace BookStore.UI
                     order.Cart.Items.Select(item =>
                         $"{item.Title} (x{item.Quantity})"));
 
+            string itemsData = string.Join(",",
+                order.Cart.Items.Select(item =>
+                    $"{item.BookId}:{item.Quantity}"));
+
             OrderRecord record = new(
                 Guid.NewGuid().ToString(),
                 customerPhone,
                 DateTime.Now,
                 itemsSummary,
                 order.BooksCost - order.DiscountAmount,
-                invoiceText);
+                invoiceText,
+                itemsData);
 
             orderRepository.SaveOrder(record);
             
@@ -488,7 +493,23 @@ namespace BookStore.UI
 
         private void menuAdminPanel_Click(object sender, EventArgs e)
         {
-            return;
+            if (_currentUser == null || _currentUser.Role != UserRole.Admin)
+                return;
+
+            using AdminForm adminForm = new(
+                loader,
+                couponStore,
+                orderRepository,
+                books);
+
+            adminForm.ShowDialog(this);
+
+            books = loader.LoadAll()
+                .OrderBy(b => b.Remaining == 0)
+                .ToList();
+
+            booksBindingSource.DataSource = books;
+            booksBindingSource.ResetBindings(false);
         }
 
         private void UpdateUserMenu()

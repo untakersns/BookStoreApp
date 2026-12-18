@@ -73,6 +73,20 @@ namespace BookStore.Core.Logic
                     book.Annotation));
             }
         }
+
+        
+        public void AddBook(Book book)
+        {
+            List<Book> books = LoadAll();
+
+            if (books.Any(b => b.Id == book.Id))
+                return;
+
+            books.Add(book);
+
+            SaveBooks(books);
+        }
+        
     }
 
     public class FileCardStore(string filePath)
@@ -153,6 +167,42 @@ namespace BookStore.Core.Logic
             }
         }
 
+        
+        public void AddCoupon(Coupon coupon)
+        {
+            if (string.IsNullOrWhiteSpace(coupon.Name))
+                return;
+
+            if (FindCoupon(coupon.Name) != null)
+                return;
+
+            string value = coupon switch
+            {
+                PercentCoupon percentCoupon =>
+                    $"{percentCoupon.DiscountPercent}%",
+
+                AmountCoupon amountCoupon =>
+                    amountCoupon.DiscountAmount.ToString(),
+
+                _ => throw new ArgumentException("Неизвестный тип купона.")
+            };
+
+            string? directory = Path.GetDirectoryName(FilePath);
+
+            if (!string.IsNullOrEmpty(directory))
+                Directory.CreateDirectory(directory);
+
+            File.AppendAllText(
+                FilePath,
+                $"{coupon.Name};{value}{Environment.NewLine}");
+
+            if (coupon is PercentCoupon percent)
+                percentCoupons.Add(percent);
+            else if (coupon is AmountCoupon amount)
+                amountCoupons.Add(amount);
+        }
+        
+        
         public Coupon? FindCoupon(string name)
         {
             Coupon? percentCoupon = percentCoupons.FirstOrDefault(coupon =>

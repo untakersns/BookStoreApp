@@ -29,6 +29,7 @@ namespace BookStore.Core.Logic
                 record.ItemsSummary,
                 record.FinalAmount.ToString(
                     CultureInfo.InvariantCulture),
+                record.ItemsData,
                 invoiceText);
 
             File.AppendAllText(
@@ -47,7 +48,7 @@ namespace BookStore.Core.Logic
 
             foreach (string line in lines)
             {
-                string[] fields = line.Split(';', 6);
+                string[] fields = line.Split(';', 7);
 
                 if (fields.Length < 6)
                     continue;
@@ -72,7 +73,20 @@ namespace BookStore.Core.Logic
                     out decimal finalAmount))
                     continue;
 
-                string invoiceText = fields[5]
+                string itemsData = "";
+                string invoiceField;
+
+                if (fields.Length == 7)
+                {
+                    itemsData = fields[5];
+                    invoiceField = fields[6];
+                }
+                else
+                {
+                    invoiceField = fields[5];
+                }
+
+                string invoiceText = invoiceField
                     .Replace("|", Environment.NewLine);
 
                 OrderRecord record = new(
@@ -81,7 +95,8 @@ namespace BookStore.Core.Logic
                     orderDate,
                     fields[3],
                     finalAmount,
-                    invoiceText);
+                    invoiceText,
+                    itemsData);
 
                 orders.Add(record);
             }
@@ -96,5 +111,69 @@ namespace BookStore.Core.Logic
             return GetOrdersByPhone(phone)
                 .Sum(order => order.FinalAmount);
         }
+
+        public List<OrderRecord> GetAllOrders()
+        {
+            List<OrderRecord> orders = [];
+
+            if (!File.Exists(FilePath))
+                return orders;
+
+            string[] lines = File.ReadAllLines(FilePath);
+
+            foreach (string line in lines)
+            {
+                string[] fields = line.Split(';', 7);
+
+                if (fields.Length < 6)
+                    continue;
+
+                if (!DateTime.TryParse(
+                    fields[2],
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.RoundtripKind,
+                    out DateTime orderDate))
+                    continue;
+
+                if (!decimal.TryParse(
+                    fields[4],
+                    NumberStyles.Number,
+                    CultureInfo.InvariantCulture,
+                    out decimal finalAmount))
+                    continue;
+
+                string itemsData = "";
+                string invoiceField;
+
+                if (fields.Length == 7)
+                {
+                    itemsData = fields[5];
+                    invoiceField = fields[6];
+                }
+                else
+                {
+                    invoiceField = fields[5];
+                }
+
+                string invoiceText = invoiceField
+                    .Replace("|", Environment.NewLine);
+
+                OrderRecord record = new(
+                    fields[0],
+                    fields[1],
+                    orderDate,
+                    fields[3],
+                    finalAmount,
+                    invoiceText,
+                    itemsData);
+
+                orders.Add(record);
+            }
+
+            return orders
+                .OrderByDescending(order => order.OrderDate)
+                .ToList();
+        }
+        
     }
 }
