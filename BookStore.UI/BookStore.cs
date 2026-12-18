@@ -432,15 +432,15 @@ namespace BookStore.UI
                     order.Cart.Items.Select(item =>
                         $"{item.Title} (x{item.Quantity})"));
 
-                OrderRecord record = new(
-                    Guid.NewGuid().ToString(),
-                    customerPhone,
-                    DateTime.Now,
-                    itemsSummary,
-                    order.BooksCost - order.DiscountAmount,
-                    invoiceText);
+            OrderRecord record = new(
+                Guid.NewGuid().ToString(),
+                customerPhone,
+                DateTime.Now,
+                itemsSummary,
+                order.BooksCost - order.DiscountAmount,
+                invoiceText);
 
-                orderRepository.SaveOrder(record);
+            orderRepository.SaveOrder(record);
             
 
             using InvoiceForm invoiceForm = new(invoiceText, customerEmail);
