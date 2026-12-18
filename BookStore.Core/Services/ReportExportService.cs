@@ -1,4 +1,5 @@
 ﻿using BookStore.Core.Entities;
+using BookStore.Core.Logic;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,72 +7,30 @@ using System.Text;
 
 namespace BookStore.Core.Services
 {
-    public class ReportExportService
+    public class ReportExportService(FileOrderRepository orderRepository)
     {
-        public string GenerateReport(
-            List<OrderRecord> orders,
-            DateTime startDate,
-            DateTime endDate)
+        private FileOrderRepository OrderRepository { get; set; } = orderRepository;
+
+        public List<OrderRecord> GenerateReport(DateTime from, DateTime to)
         {
-            List<OrderRecord> filteredOrders = orders
+            return orderRepository.GetAllOrders()
                 .Where(order =>
-                    order.OrderDate.Date >= startDate.Date &&
-                    order.OrderDate.Date <= endDate.Date)
+                    order.OrderDate.Date >= from.Date &&
+                    order.OrderDate.Date <= to.Date)
                 .OrderBy(order => order.OrderDate)
                 .ToList();
-
-            StringBuilder report = new();
-
-            report.AppendLine("Отчёт о продажах");
-            report.AppendLine(
-                $"Период: {startDate:dd.MM.yyyy} - {endDate:dd.MM.yyyy}");
-            report.AppendLine();
-
-            report.AppendLine($"Количество заказов: {filteredOrders.Count}");
-
-            decimal totalRevenue = filteredOrders.Sum(
-                order => order.FinalAmount);
-
-            report.AppendLine(
-                $"Общая выручка: {totalRevenue.ToString("N2", CultureInfo.GetCultureInfo("ru-RU"))} BYN");
-
-            report.AppendLine();
-            report.AppendLine("Список заказов:");
-
-            foreach (OrderRecord order in filteredOrders)
-            {
-                report.AppendLine(
-                    $"Заказ №{order.OrderId} | " +
-                    $"Телефон: {order.CustomerPhone} | " +
-                    $"Дата: {order.OrderDate:dd.MM.yyyy HH:mm} | " +
-                    $"Сумма: {order.FinalAmount:N2} BYN");
-
-                report.AppendLine($"Состав: {order.ItemsSummary}");
-                report.AppendLine();
-            }
-
-            return report.ToString();
         }
 
         public void ExportToCsv(
-            List<OrderRecord> orders,
-            DateTime startDate,
-            DateTime endDate,
-            string filePath)
+            string filePath,
+            IEnumerable<OrderRecord> orders)
         {
-            List<OrderRecord> filteredOrders = orders
-                .Where(order =>
-                    order.OrderDate.Date >= startDate.Date &&
-                    order.OrderDate.Date <= endDate.Date)
-                .OrderBy(order => order.OrderDate)
-                .ToList();
-
             StringBuilder csv = new();
 
             csv.AppendLine(
                 "Номер заказа;Телефон покупателя;Дата заказа;Состав заказа;Сумма");
 
-            foreach (OrderRecord order in filteredOrders)
+            foreach (OrderRecord order in orders)
             {
                 string itemsSummary = order.ItemsSummary
                     .Replace("\"", "\"\"");

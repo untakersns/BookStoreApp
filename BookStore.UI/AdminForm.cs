@@ -21,7 +21,7 @@ namespace BookStore.UI
 
         private string coverFileName = "";
 
-        private readonly ReportExportService reportExportService = new();
+        private readonly ReportExportService reportExportService;
         private readonly FileOrderRepository orderRepository = new("Files/orders.txt");
 
         public AdminForm(
@@ -36,6 +36,7 @@ namespace BookStore.UI
             _couponStore = couponStore;
             _orderRepository = orderRepository;
             _books = books;
+            reportExportService = new(_orderRepository);
         }
 
         private void AdminForm_Load(object sender, EventArgs e)
@@ -340,13 +341,13 @@ namespace BookStore.UI
             if (saveFileDialog.ShowDialog() != DialogResult.OK)
                 return;
 
-            List<OrderRecord> orders = orderRepository.GetAllOrders();
+            List<OrderRecord> report = reportExportService.GenerateReport(
+                dtpStartDate.Value.Date,
+                dtpEndDate.Value.Date);
 
             reportExportService.ExportToCsv(
-                orders,
-                startDate,
-                endDate,
-                saveFileDialog.FileName);
+                saveFileDialog.FileName,
+                report);
 
             MessageBox.Show(
                 "Отчёт успешно экспортирован!",
