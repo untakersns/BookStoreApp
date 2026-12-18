@@ -13,9 +13,9 @@ namespace BookStore.Core.Entities
         public decimal FinalAmount { get; private set; }
         public string InvoiceText { get; private set; }
 
-        //День 8
+        
         public string ItemsData { get; private set; }
-        ////
+        
         
         public OrderRecord(
             string orderId,

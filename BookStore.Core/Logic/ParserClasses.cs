@@ -74,7 +74,7 @@ namespace BookStore.Core.Logic
             }
         }
 
-        //день 8
+        
         public void AddBook(Book book)
         {
             List<Book> books = LoadAll();
@@ -86,7 +86,7 @@ namespace BookStore.Core.Logic
 
             SaveBooks(books);
         }
-        ////
+        
     }
 
     public class FileCardStore(string filePath)
@@ -167,7 +167,7 @@ namespace BookStore.Core.Logic
             }
         }
 
-        //День 8
+        
         public void AddCoupon(Coupon coupon)
         {
             if (string.IsNullOrWhiteSpace(coupon.Name))
@@ -201,7 +201,7 @@ namespace BookStore.Core.Logic
             else if (coupon is AmountCoupon amount)
                 amountCoupons.Add(amount);
         }
-        ////
+        
         
         public Coupon? FindCoupon(string name)
         {

@@ -73,7 +73,20 @@ namespace BookStore.Core.Logic
                     out decimal finalAmount))
                     continue;
 
-                string invoiceText = fields[5]
+                string itemsData = "";
+                string invoiceField;
+
+                if (fields.Length == 7)
+                {
+                    itemsData = fields[5];
+                    invoiceField = fields[6];
+                }
+                else
+                {
+                    invoiceField = fields[5];
+                }
+
+                string invoiceText = invoiceField
                     .Replace("|", Environment.NewLine);
 
                 OrderRecord record = new(
@@ -82,7 +95,8 @@ namespace BookStore.Core.Logic
                     orderDate,
                     fields[3],
                     finalAmount,
-                    invoiceText);
+                    invoiceText,
+                    itemsData);
 
                 orders.Add(record);
             }
@@ -98,7 +112,6 @@ namespace BookStore.Core.Logic
                 .Sum(order => order.FinalAmount);
         }
 
-        //День8
         public List<OrderRecord> GetAllOrders()
         {
             List<OrderRecord> orders = [];
@@ -161,6 +174,6 @@ namespace BookStore.Core.Logic
                 .OrderByDescending(order => order.OrderDate)
                 .ToList();
         }
-        ////
+        
     }
 }

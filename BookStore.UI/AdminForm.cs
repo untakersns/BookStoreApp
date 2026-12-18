@@ -1,5 +1,6 @@
 ﻿using BookStore.Core.Entities;
 using BookStore.Core.Logic;
+using BookStore.Core.Services;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -7,6 +8,7 @@ using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
+using System.Windows.Forms.DataVisualization.Charting;
 
 namespace BookStore.UI
 {
@@ -38,6 +40,12 @@ namespace BookStore.UI
             cbStockBook.DisplayMember = nameof(Book.Name);
             cbStockBook.ValueMember = nameof(Book.Id);
             cbStockBook.DataSource = _books;
+
+            cbCouponType.Items.Add("Процентная скидка");
+            cbCouponType.Items.Add("Фиксированная сумма");
+            cbCouponType.SelectedIndex = 0;
+
+            UpdateAnalytics();
         }
 
         private void btnUpdateStock_Click(object sender, EventArgs e)
@@ -137,6 +145,170 @@ namespace BookStore.UI
 
             pictureBoxBookCover.Image?.Dispose();
             pictureBoxBookCover.Image = new Bitmap(image);
+        }
+
+        private void btnGenerateCouponCode_Click(object sender, EventArgs e)
+        {
+            const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+            Random random = new();
+
+            string code;
+
+            do
+            {
+                string part1 = new(Enumerable.Range(0, 4)
+                    .Select(_ => chars[random.Next(chars.Length)]).ToArray());
+
+                string part2 = new(Enumerable.Range(0, 4)
+                    .Select(_ => chars[random.Next(chars.Length)]).ToArray());
+
+                code = $"{part1}-{part2}";
+
+            } while (_couponStore.FindCoupon(code) != null);
+
+            txtCouponName.Text = code;
+        }
+
+        private void cbCouponType_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (cbCouponType.SelectedIndex == 0)
+            {
+                nudCouponValue.Maximum = 100;
+
+                if (nudCouponValue.Value > 100)
+                    nudCouponValue.Value = 100;
+            }
+            else
+            {
+                nudCouponValue.Maximum = 100000;
+            }
+        }
+
+        private void btnAddCoupon_Click(object sender, EventArgs e)
+        {
+            string couponName = txtCouponName.Text.Trim();
+
+            if (string.IsNullOrWhiteSpace(couponName))
+            {
+                MessageBox.Show("Введите или сгенерируйте код купона.");
+                return;
+            }
+
+            if (_couponStore.FindCoupon(couponName) != null)
+            {
+                MessageBox.Show("Купон с таким кодом уже существует.");
+                return;
+            }
+
+            Coupon coupon;
+
+            if (cbCouponType.SelectedIndex == 0)
+            {
+                coupon = new PercentCoupon(
+                    couponName,
+                    (int)nudCouponValue.Value);
+            }
+            else
+            {
+                coupon = new AmountCoupon(
+                    couponName,
+                    nudCouponValue.Value);
+            }
+
+            _couponStore.AddCoupon(coupon);
+
+            MessageBox.Show("Купон успешно выпущен!");
+
+            txtCouponName.Clear();
+            nudCouponValue.Value = nudCouponValue.Minimum;
+        }
+
+        private void UpdateAnalytics()
+        {
+            SalesAnalyticsService analytics = new(
+                _books,
+                _orderRepository.GetAllOrders());
+
+            UpdateGenreChart(analytics);
+            UpdateTopBooksChart(analytics);
+
+            lblMaxOrderAmount.Text =
+                $"{analytics.GetMaxOrderAmount():N2} BYN";
+
+            lblTotalRevenue.Text =
+                $"{analytics.GetTotalRevenue():N2} BYN";
+
+            lblTotalOrders.Text =
+                $"{analytics.GetTotalOrdersCount()}";
+
+            Book? mostPopular = analytics.GetMostPopularBook();
+            Book? leastPopular = analytics.GetLeastPopularBook();
+
+            lblMostPopularBook.Text =
+                $"{mostPopular?.Name ?? "Нет данных"}";
+
+            lblLeastPopularBook.Text =
+                $"{leastPopular?.Name ?? "Нет данных"}";
+        }
+
+        private void btnRefreshAnalytics_Click(object sender, EventArgs e)
+        {
+            UpdateAnalytics();
+        }
+
+        private void UpdateGenreChart(SalesAnalyticsService analytics)
+        {
+            Dictionary<string, int> salesByGenre = analytics.GetSalesByGenre();
+
+            chartGenreSales.Series.Clear();
+            chartGenreSales.Legends.Clear();
+
+            chartGenreSales.Legends.Add(new Legend("GenreLegend"));
+
+            Series series = new Series("Продажи по жанрам")
+            {
+                ChartType = SeriesChartType.Pie,
+                IsValueShownAsLabel = true,
+                Legend = "GenreLegend",
+                Label = "#VALX: #VAL (#PERCENT)"
+            };
+
+            foreach (var item in salesByGenre)
+            {
+                series.Points.AddXY(item.Key, item.Value);
+            }
+
+            chartGenreSales.Series.Add(series);
+        }
+
+        private void UpdateTopBooksChart(SalesAnalyticsService analytics)
+        {
+            Dictionary<Book, int> topBooks =
+                analytics.GetTopSellingBooksWithCount();
+
+            chartTopBooks.Series.Clear();
+
+            Series series = new Series("Продажи книг")
+            {
+                ChartType = SeriesChartType.Column,
+                IsValueShownAsLabel = true,
+                IsXValueIndexed = true
+            };
+
+            series["DrawSideBySide"] = "True";
+
+            foreach (var item in topBooks)
+            {
+                series.Points.AddXY(item.Key.Name, item.Value);
+            }
+
+            chartTopBooks.Series.Add(series);
+
+            chartTopBooks.ChartAreas[0].AxisX.Interval = 1;
+            chartTopBooks.ChartAreas[0].AxisX.LabelStyle.Angle = -45;
+            chartTopBooks.ChartAreas[0].AxisX.Title = "Книги";
+            chartTopBooks.ChartAreas[0].AxisY.Title = "Количество продаж";
         }
     }
 }

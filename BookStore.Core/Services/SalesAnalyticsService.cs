@@ -5,7 +5,7 @@ using System.Text;
 
 namespace BookStore.Core.Services
 {
-    //День 8
+    
     public class SalesAnalyticsService
     {
         private readonly List<Book> _catalog;
@@ -162,6 +162,88 @@ namespace BookStore.Core.Services
         {
             return _orders.Count;
         }
+
+        public List<Book> GetTopSellingBooks()
+        {
+            Dictionary<int, int> bookSales = [];
+
+            foreach (Book book in _catalog)
+                bookSales[book.Id] = 0;
+
+            foreach (OrderRecord order in _orders)
+            {
+                if (string.IsNullOrWhiteSpace(order.ItemsData))
+                    continue;
+
+                string[] items = order.ItemsData.Split(',');
+
+                foreach (string item in items)
+                {
+                    string[] parts = item.Split(':');
+
+                    if (parts.Length != 2)
+                        continue;
+
+                    if (!int.TryParse(parts[0], out int bookId))
+                        continue;
+
+                    if (!int.TryParse(parts[1], out int quantity))
+                        continue;
+
+                    if (bookSales.ContainsKey(bookId))
+                        bookSales[bookId] += quantity;
+                }
+            }
+
+            return _catalog
+                .OrderByDescending(book => bookSales[book.Id])
+                .Take(5)
+                .ToList();
+        }
+
+        public Dictionary<Book, int> GetTopSellingBooksWithCount()
+        {
+            Dictionary<int, int> bookSales = [];
+
+            foreach (Book book in _catalog)
+                bookSales[book.Id] = 0;
+
+            foreach (OrderRecord order in _orders)
+            {
+                if (string.IsNullOrWhiteSpace(order.ItemsData))
+                    continue;
+
+                string[] items = order.ItemsData.Split(',');
+
+                foreach (string item in items)
+                {
+                    string[] parts = item.Split(':');
+
+                    if (parts.Length != 2)
+                        continue;
+
+                    if (!int.TryParse(parts[0], out int bookId))
+                        continue;
+
+                    if (!int.TryParse(parts[1], out int quantity))
+                        continue;
+
+                    if (bookSales.ContainsKey(bookId))
+                        bookSales[bookId] += quantity;
+                }
+            }
+
+            Dictionary<Book, int> result = [];
+
+            foreach (Book book in _catalog
+                .OrderByDescending(book => bookSales[book.Id])
+                .Take(5))
+            {
+                result.Add(book, bookSales[book.Id]);
+            }
+
+            return result;
+        }
     }
-    ////
+    
 }
