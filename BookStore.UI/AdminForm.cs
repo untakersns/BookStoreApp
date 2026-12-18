@@ -21,6 +21,9 @@ namespace BookStore.UI
 
         private string coverFileName = "";
 
+        private readonly ReportExportService reportExportService = new();
+        private readonly FileOrderRepository orderRepository = new("Files/orders.txt");
+
         public AdminForm(
             FileLoadCatalog loader,
             FileCouponStore couponStore,
@@ -309,6 +312,47 @@ namespace BookStore.UI
             chartTopBooks.ChartAreas[0].AxisX.LabelStyle.Angle = -45;
             chartTopBooks.ChartAreas[0].AxisX.Title = "Книги";
             chartTopBooks.ChartAreas[0].AxisY.Title = "Количество продаж";
+        }
+
+        private void btnExportReport_Click(object sender, EventArgs e)
+        {
+            DateTime startDate = dtpStartDate.Value.Date;
+            DateTime endDate = dtpEndDate.Value.Date;
+
+            if (startDate > endDate)
+            {
+                MessageBox.Show(
+                    "Дата начала периода не может быть позже даты окончания.",
+                    "Ошибка",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
+                return;
+            }
+
+            SaveFileDialog saveFileDialog = new()
+            {
+                Filter = "CSV-файл (*.csv)|*.csv",
+                Title = "Экспорт отчёта",
+                FileName = $"SalesReport_{DateTime.Now:yyyyMMdd_HHmmss}.csv"
+            };
+
+            if (saveFileDialog.ShowDialog() != DialogResult.OK)
+                return;
+
+            List<OrderRecord> orders = orderRepository.GetAllOrders();
+
+            reportExportService.ExportToCsv(
+                orders,
+                startDate,
+                endDate,
+                saveFileDialog.FileName);
+
+            MessageBox.Show(
+                "Отчёт успешно экспортирован!",
+                "Экспорт завершён",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
         }
     }
 }

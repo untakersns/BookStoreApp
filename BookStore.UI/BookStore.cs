@@ -41,6 +41,9 @@ namespace BookStore.UI
             InitializeComponent();
             tabControlMain.TabPages.Remove(tabPageOrderHistory);
 
+            rbTableView.Checked = true;
+            flowLayoutPanelBooks.Visible = false;
+
             dgvBooks.AutoGenerateColumns = false;
             dgvCart.AutoGenerateColumns = false;
             dgvWishList.AutoGenerateColumns = false;
@@ -195,6 +198,7 @@ namespace BookStore.UI
             .ToList();
 
             booksBindingSource.DataSource = filteredBooks;
+            RefreshBookCards(filteredBooks);
         }
 
         private void RefreshCart()
@@ -446,7 +450,7 @@ namespace BookStore.UI
                 itemsData);
 
             orderRepository.SaveOrder(record);
-            
+
 
             using InvoiceForm invoiceForm = new(invoiceText, customerEmail);
             invoiceForm.ShowDialog(this);
@@ -797,6 +801,100 @@ namespace BookStore.UI
                 "");
 
             invoiceForm.ShowDialog(this);
+        }
+
+        private void rbTableView_CheckedChanged(object sender, EventArgs e)
+        {
+            if (rbTableView.Checked)
+            {
+                dgvBooks.Visible = true;
+                flowLayoutPanelBooks.Visible = false;
+            }
+        }
+
+        private void rbCardView_CheckedChanged(object sender, EventArgs e)
+        {
+            if (rbCardView.Checked)
+            {
+                dgvBooks.Visible = false;
+                flowLayoutPanelBooks.Visible = true;
+                FilterBooks();
+            }
+        }
+
+        private void BookCard_AddToCartClicked(object? sender, Book book)
+        {
+            bool result = cart.AddBook(book, 1);
+
+            if (!result)
+            {
+                MessageBox.Show("Не удалось добавить книгу в корзину.");
+                return;
+            }
+
+            RefreshCart();
+
+            if (dgvBooks.CurrentRow?.DataBoundItem is Book selectedBook &&
+                selectedBook.Id == book.Id)
+            {
+                UpdateQuantity(book);
+            }
+        }
+
+        private void BookCard_AddToWishListClicked(object? sender, Book book)
+        {
+            if (_currentUser == null)
+            {
+                MessageBox.Show("Для добавления в избранное необходимо авторизоваться.");
+                return;
+            }
+
+            if (wishList.Contains(book.Id))
+            {
+                MessageBox.Show("Эта книга уже находится в избранном.");
+                return;
+            }
+
+            AddToWishList(book);
+        }
+
+        private void BookCard_CardClicked(object? sender, Book book)
+        {
+            labelName.Text = book.Name;
+            labelAuthor.Text = book.Author;
+            labelGenre.Text = book.Genre;
+            labelPrice.Text = book.Price.ToString();
+            labelRemaining.Text = book.Remaining.ToString();
+            textBoxAnnotation.Text = book.Annotation;
+
+            LoadBookCover(book);
+            UpdateQuantity(book);
+        }
+
+        private void RefreshBookCards(List<Book> displayedBooks)
+        {
+            flowLayoutPanelBooks.SuspendLayout();
+
+            foreach (Control control in flowLayoutPanelBooks.Controls)
+            {
+                control.Dispose();
+            }
+
+            flowLayoutPanelBooks.Controls.Clear();
+
+            foreach (Book book in displayedBooks)
+            {
+                BookCardControl card = new();
+                card.BindBook(book, _currentUser?.Role == UserRole.Customer);
+
+                card.AddToCartClicked += BookCard_AddToCartClicked;
+                card.AddToWishListClicked += BookCard_AddToWishListClicked;
+                card.CardClicked += BookCard_CardClicked;
+
+                flowLayoutPanelBooks.Controls.Add(card);
+            }
+
+            flowLayoutPanelBooks.ResumeLayout();
         }
     }
 }
