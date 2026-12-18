@@ -13,13 +13,18 @@ namespace BookStore.Core.Entities
         public decimal FinalAmount { get; private set; }
         public string InvoiceText { get; private set; }
 
+        //День 8
+        public string ItemsData { get; private set; }
+        ////
+        
         public OrderRecord(
             string orderId,
             string customerPhone,
             DateTime orderDate,
             string itemsSummary,
             decimal finalAmount,
-            string invoiceText)
+            string invoiceText,
+            string itemsData = "")
         {
             OrderId = orderId;
             CustomerPhone = customerPhone;
@@ -27,6 +32,8 @@ namespace BookStore.Core.Entities
             ItemsSummary = itemsSummary;
             FinalAmount = finalAmount;
             InvoiceText = invoiceText;
+
+            ItemsData = itemsData;
         }
     }
 }

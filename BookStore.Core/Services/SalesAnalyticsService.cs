@@ -1,0 +1,167 @@
+﻿using BookStore.Core.Entities;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace BookStore.Core.Services
+{
+    //День 8
+    public class SalesAnalyticsService
+    {
+        private readonly List<Book> _catalog;
+        private readonly List<OrderRecord> _orders;
+
+        public SalesAnalyticsService(
+            List<Book> catalog,
+            List<OrderRecord> orders)
+        {
+            _catalog = catalog;
+            _orders = orders;
+        }
+
+        public Dictionary<string, int> GetSalesByGenre()
+        {
+            Dictionary<string, int> salesByGenre = [];
+
+            foreach (OrderRecord order in _orders)
+            {
+                if (string.IsNullOrWhiteSpace(order.ItemsData))
+                    continue;
+
+                string[] items = order.ItemsData.Split(',');
+
+                foreach (string item in items)
+                {
+                    string[] parts = item.Split(':');
+
+                    if (parts.Length != 2)
+                        continue;
+
+                    if (!int.TryParse(parts[0], out int bookId))
+                        continue;
+
+                    if (!int.TryParse(parts[1], out int quantity))
+                        continue;
+
+                    Book? book = _catalog.FirstOrDefault(
+                        book => book.Id == bookId);
+
+                    if (book == null)
+                        continue;
+
+                    if (salesByGenre.ContainsKey(book.Genre))
+                        salesByGenre[book.Genre] += quantity;
+                    else
+                        salesByGenre.Add(book.Genre, quantity);
+                }
+            }
+
+            return salesByGenre;
+        }
+
+        public Book? GetMostPopularBook()
+        {
+            Dictionary<int, int> bookSales = [];
+
+            foreach (Book book in _catalog)
+                bookSales[book.Id] = 0;
+
+            foreach (OrderRecord order in _orders)
+            {
+                if (string.IsNullOrWhiteSpace(order.ItemsData))
+                    continue;
+
+                string[] items = order.ItemsData.Split(',');
+
+                foreach (string item in items)
+                {
+                    string[] parts = item.Split(':');
+
+                    if (parts.Length != 2)
+                        continue;
+
+                    if (!int.TryParse(parts[0], out int bookId))
+                        continue;
+
+                    if (!int.TryParse(parts[1], out int quantity))
+                        continue;
+
+                    if (bookSales.ContainsKey(bookId))
+                        bookSales[bookId] += quantity;
+                }
+            }
+
+            if (bookSales.Count == 0)
+                return null;
+
+            int mostPopularId = bookSales
+                .OrderByDescending(pair => pair.Value)
+                .First().Key;
+
+            return _catalog.FirstOrDefault(
+                book => book.Id == mostPopularId);
+        }
+
+        public Book? GetLeastPopularBook()
+        {
+            Dictionary<int, int> bookSales = [];
+
+            foreach (Book book in _catalog)
+                bookSales[book.Id] = 0;
+
+            foreach (OrderRecord order in _orders)
+            {
+                if (string.IsNullOrWhiteSpace(order.ItemsData))
+                    continue;
+
+                string[] items = order.ItemsData.Split(',');
+
+                foreach (string item in items)
+                {
+                    string[] parts = item.Split(':');
+
+                    if (parts.Length != 2)
+                        continue;
+
+                    if (!int.TryParse(parts[0], out int bookId))
+                        continue;
+
+                    if (!int.TryParse(parts[1], out int quantity))
+                        continue;
+
+                    if (bookSales.ContainsKey(bookId))
+                        bookSales[bookId] += quantity;
+                }
+            }
+
+            if (bookSales.Count == 0)
+                return null;
+
+            int leastPopularId = bookSales
+                .OrderBy(pair => pair.Value)
+                .First().Key;
+
+            return _catalog.FirstOrDefault(
+                book => book.Id == leastPopularId);
+        }
+
+        public decimal GetTotalRevenue()
+        {
+            return _orders.Sum(order => order.FinalAmount);
+        }
+
+        public decimal GetMaxOrderAmount()
+        {
+            if (_orders.Count == 0)
+                return 0m;
+
+            return _orders.Max(order => order.FinalAmount);
+        }
+
+        public int GetTotalOrdersCount()
+        {
+            return _orders.Count;
+        }
+    }
+    ////
+}
