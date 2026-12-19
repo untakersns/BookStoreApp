@@ -25,6 +25,9 @@ namespace BookStore.Core.Services
 
             foreach (OrderRecord order in _orders)
             {
+                if (order.Status == OrderStatus.Returned)
+                    continue;
+
                 if (string.IsNullOrWhiteSpace(order.ItemsData))
                     continue;
 
@@ -68,6 +71,9 @@ namespace BookStore.Core.Services
 
             foreach (OrderRecord order in _orders)
             {
+                if (order.Status == OrderStatus.Returned)
+                    continue;
+
                 if (string.IsNullOrWhiteSpace(order.ItemsData))
                     continue;
 
@@ -111,6 +117,9 @@ namespace BookStore.Core.Services
 
             foreach (OrderRecord order in _orders)
             {
+                if (order.Status == OrderStatus.Returned)
+                    continue;
+
                 if (string.IsNullOrWhiteSpace(order.ItemsData))
                     continue;
 
@@ -147,20 +156,27 @@ namespace BookStore.Core.Services
 
         public decimal GetTotalRevenue()
         {
-            return _orders.Sum(order => order.FinalAmount);
+            return _orders
+                .Where(order => order.Status == OrderStatus.Completed)
+                .Sum(order => order.FinalAmount);
         }
 
         public decimal GetMaxOrderAmount()
         {
-            if (_orders.Count == 0)
+            List<OrderRecord> completedOrders = _orders
+                .Where(order => order.Status == OrderStatus.Completed)
+                .ToList();
+
+            if (completedOrders.Count == 0)
                 return 0m;
 
-            return _orders.Max(order => order.FinalAmount);
+            return completedOrders.Max(order => order.FinalAmount);
         }
 
         public int GetTotalOrdersCount()
         {
-            return _orders.Count;
+            return _orders.Count(
+                order => order.Status == OrderStatus.Completed);
         }
 
         public List<Book> GetTopSellingBooks()
@@ -172,6 +188,9 @@ namespace BookStore.Core.Services
 
             foreach (OrderRecord order in _orders)
             {
+                if (order.Status == OrderStatus.Returned)
+                    continue;
+
                 if (string.IsNullOrWhiteSpace(order.ItemsData))
                     continue;
 
@@ -210,6 +229,9 @@ namespace BookStore.Core.Services
 
             foreach (OrderRecord order in _orders)
             {
+                if (order.Status == OrderStatus.Returned)
+                    continue;
+
                 if (string.IsNullOrWhiteSpace(order.ItemsData))
                     continue;
 

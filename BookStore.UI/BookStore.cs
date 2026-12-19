@@ -1,5 +1,6 @@
 using BookStore.Core.Entities;
 using BookStore.Core.Logic;
+using BookStore.Core.Services;
 using System.Collections;
 using System.Security.Cryptography;
 
@@ -35,10 +36,16 @@ namespace BookStore.UI
                 "orders.txt"));
 
         private readonly FileUserRepository userRepository = new("Files/users.txt");
+        private readonly OrderReturnService returnService;
 
         public BookStore()
         {
             InitializeComponent();
+
+            returnService = new OrderReturnService(
+                loader,
+                orderRepository);
+
             tabControlMain.TabPages.Remove(tabPageOrderHistory);
 
             rbTableView.Checked = true;
@@ -484,12 +491,16 @@ namespace BookStore.UI
                 LoadWishList();
                 LoadOrderHistory();
                 UpdateUserMenu();
+                CheckWishListAvailability();
             }
         }
 
         private void menuLogout_Click(object sender, EventArgs e)
         {
             _currentUser = null;
+
+            notifyIconWishList.Visible = false;
+
             LoadWishList();
             LoadOrderHistory();
             UpdateUserMenu();
@@ -562,6 +573,17 @@ namespace BookStore.UI
             }
 
             RefreshWishList();
+            HighlightWishListTab();
+        }
+
+        private void HighlightWishListTab()
+        {
+            bool hasAvailableBooks = wishList.Books
+                .Any(book => book.Remaining > 0);
+
+            tabWishList.Text = hasAvailableBooks
+                ? "Избранное • Есть в наличии!"
+                : "Избранное";
         }
 
         private void AddToWishList(Book book)
@@ -891,6 +913,111 @@ namespace BookStore.UI
             }
 
             flowLayoutPanelBooks.ResumeLayout();
+        }
+
+        private void btnReturnOrder_Click(object sender, EventArgs e)
+        {
+            if (orderHistoryBindingSource.Current is not OrderRecord selectedOrder)
+                return;
+
+            if (selectedOrder.Status == OrderStatus.Returned)
+            {
+                MessageBox.Show(
+                    "Этот заказ уже возвращён.",
+                    "Возврат заказа",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
+
+            DialogResult result = MessageBox.Show(
+                $"Вы действительно хотите вернуть заказ?\n\n" +
+                $"Номер заказа: {selectedOrder.OrderId}\n" +
+                $"Сумма возврата: {selectedOrder.FinalAmount:N2} BYN",
+                "Подтверждение возврата",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (result != DialogResult.Yes)
+                return;
+
+            bool success = returnService.ReturnOrder(
+                selectedOrder.OrderId,
+                out string message);
+
+            MessageBox.Show(
+                message,
+                success ? "Возврат выполнен" : "Ошибка возврата",
+                MessageBoxButtons.OK,
+                success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+
+            if (!success)
+                return;
+
+            books = loader.LoadAll()
+                .OrderBy(book => book.Remaining == 0)
+                .ToList();
+
+            booksBindingSource.DataSource = books;
+            booksBindingSource.ResetBindings(false);
+
+            LoadOrderHistory();
+
+            FilterBooks();
+
+            if (dgvBooks.CurrentRow?.DataBoundItem is Book selectedBook)
+                dgvBooks_SelectionChanged(dgvBooks, EventArgs.Empty);
+        }
+
+        private void dgvOrderHistory_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0)
+                return;
+
+            if (dgvOrderHistory.Rows[e.RowIndex].DataBoundItem
+                is not OrderRecord order)
+                return;
+
+            if (order.Status == OrderStatus.Returned)
+            {
+                e.CellStyle.BackColor = Color.Yellow;
+                e.CellStyle.Font = new Font(
+                    dgvOrderHistory.Font,
+                    FontStyle.Strikeout);
+            }
+        }
+
+        private void CheckWishListAvailability()
+        {
+            if (_currentUser?.Role != UserRole.Customer)
+                return;
+
+            List<Book> availableBooks = wishList.Books
+                .Where(book => book.Remaining > 0)
+                .ToList();
+
+            if (availableBooks.Count == 0)
+                return;
+
+            string bookNames = string.Join(
+                Environment.NewLine,
+                availableBooks.Select(book => $"• {book.Name}"));
+
+            notifyIconWishList.BalloonTipTitle =
+                "Книги из избранного доступны";
+
+            notifyIconWishList.BalloonTipText =
+                bookNames.Length > 250
+                    ? bookNames[..250] + "..."
+                    : bookNames;
+
+            notifyIconWishList.Visible = true;
+            notifyIconWishList.ShowBalloonTip(5000);
+        }
+
+        private void BookStore_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            notifyIconWishList.Visible = false;
         }
     }
 }

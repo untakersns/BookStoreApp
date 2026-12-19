@@ -28,14 +28,9 @@
         /// </summary>
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(BookStore));
             panelCatalog = new Panel();
-            flowLayoutPanelBooks = new FlowLayoutPanel();
-            panelSearch = new Panel();
-            rbCardView = new RadioButton();
-            rbTableView = new RadioButton();
-            btnResetFilters = new Button();
-            cmbGenre = new ComboBox();
-            txtSearch = new TextBox();
             dgvBooks = new DataGridView();
             colId = new DataGridViewTextBoxColumn();
             colName = new DataGridViewTextBoxColumn();
@@ -43,6 +38,13 @@
             colGenre = new DataGridViewTextBoxColumn();
             colPrice = new DataGridViewTextBoxColumn();
             colRemaining = new DataGridViewTextBoxColumn();
+            flowLayoutPanelBooks = new FlowLayoutPanel();
+            panelSearch = new Panel();
+            rbCardView = new RadioButton();
+            rbTableView = new RadioButton();
+            btnResetFilters = new Button();
+            cmbGenre = new ComboBox();
+            txtSearch = new TextBox();
             tabControlMain = new TabControl();
             tabPageCatalog = new TabPage();
             panelDetails = new Panel();
@@ -85,6 +87,7 @@
             colWishPrice = new DataGridViewTextBoxColumn();
             colWishRemaining = new DataGridViewTextBoxColumn();
             tabPageOrderHistory = new TabPage();
+            btnReturnOrder = new Button();
             btnOpenInvoice = new Button();
             btnResetOrderDate = new Button();
             btnFilterOrderDate = new Button();
@@ -104,9 +107,10 @@
             menuLogin = new ToolStripMenuItem();
             menuLogout = new ToolStripMenuItem();
             menuAdminPanel = new ToolStripMenuItem();
+            notifyIconWishList = new NotifyIcon(components);
             panelCatalog.SuspendLayout();
-            panelSearch.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvBooks).BeginInit();
+            panelSearch.SuspendLayout();
             tabControlMain.SuspendLayout();
             tabPageCatalog.SuspendLayout();
             panelDetails.SuspendLayout();
@@ -131,83 +135,6 @@
             panelCatalog.Padding = new Padding(10);
             panelCatalog.Size = new Size(650, 600);
             panelCatalog.TabIndex = 0;
-            // 
-            // flowLayoutPanelBooks
-            // 
-            flowLayoutPanelBooks.AutoScroll = true;
-            flowLayoutPanelBooks.Location = new Point(0, 70);
-            flowLayoutPanelBooks.Name = "flowLayoutPanelBooks";
-            flowLayoutPanelBooks.Size = new Size(1171, 603);
-            flowLayoutPanelBooks.TabIndex = 2;
-            // 
-            // panelSearch
-            // 
-            panelSearch.Controls.Add(rbCardView);
-            panelSearch.Controls.Add(rbTableView);
-            panelSearch.Controls.Add(btnResetFilters);
-            panelSearch.Controls.Add(cmbGenre);
-            panelSearch.Controls.Add(txtSearch);
-            panelSearch.Dock = DockStyle.Top;
-            panelSearch.Location = new Point(3, 3);
-            panelSearch.Name = "panelSearch";
-            panelSearch.Padding = new Padding(5);
-            panelSearch.Size = new Size(1168, 50);
-            panelSearch.TabIndex = 1;
-            // 
-            // rbCardView
-            // 
-            rbCardView.AutoSize = true;
-            rbCardView.Font = new Font("Segoe UI", 9F);
-            rbCardView.Location = new Point(1064, 12);
-            rbCardView.Name = "rbCardView";
-            rbCardView.Size = new Size(86, 24);
-            rbCardView.TabIndex = 3;
-            rbCardView.TabStop = true;
-            rbCardView.Text = "Витрина";
-            rbCardView.UseVisualStyleBackColor = true;
-            rbCardView.CheckedChanged += rbCardView_CheckedChanged;
-            // 
-            // rbTableView
-            // 
-            rbTableView.AutoSize = true;
-            rbTableView.Font = new Font("Segoe UI", 9F);
-            rbTableView.Location = new Point(902, 12);
-            rbTableView.Name = "rbTableView";
-            rbTableView.Size = new Size(86, 24);
-            rbTableView.TabIndex = 3;
-            rbTableView.TabStop = true;
-            rbTableView.Text = "Таблица";
-            rbTableView.UseVisualStyleBackColor = true;
-            rbTableView.CheckedChanged += rbTableView_CheckedChanged;
-            // 
-            // btnResetFilters
-            // 
-            btnResetFilters.Location = new Point(550, 10);
-            btnResetFilters.Name = "btnResetFilters";
-            btnResetFilters.Size = new Size(100, 28);
-            btnResetFilters.TabIndex = 2;
-            btnResetFilters.Text = "Сбросить";
-            btnResetFilters.UseVisualStyleBackColor = true;
-            btnResetFilters.Click += btnResetFilters_Click;
-            // 
-            // cmbGenre
-            // 
-            cmbGenre.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbGenre.FormattingEnabled = true;
-            cmbGenre.Location = new Point(366, 10);
-            cmbGenre.Name = "cmbGenre";
-            cmbGenre.Size = new Size(174, 27);
-            cmbGenre.TabIndex = 1;
-            cmbGenre.SelectedIndexChanged += cmbGenre_SelectedIndexChanged;
-            // 
-            // txtSearch
-            // 
-            txtSearch.Location = new Point(3, 10);
-            txtSearch.Name = "txtSearch";
-            txtSearch.PlaceholderText = "Введите название или автор...";
-            txtSearch.Size = new Size(357, 26);
-            txtSearch.TabIndex = 0;
-            txtSearch.TextChanged += txtSearch_TextChanged;
             // 
             // dgvBooks
             // 
@@ -285,6 +212,83 @@
             colRemaining.MinimumWidth = 6;
             colRemaining.Name = "colRemaining";
             colRemaining.ReadOnly = true;
+            // 
+            // flowLayoutPanelBooks
+            // 
+            flowLayoutPanelBooks.AutoScroll = true;
+            flowLayoutPanelBooks.Location = new Point(0, 70);
+            flowLayoutPanelBooks.Name = "flowLayoutPanelBooks";
+            flowLayoutPanelBooks.Size = new Size(1171, 603);
+            flowLayoutPanelBooks.TabIndex = 2;
+            // 
+            // panelSearch
+            // 
+            panelSearch.Controls.Add(rbCardView);
+            panelSearch.Controls.Add(rbTableView);
+            panelSearch.Controls.Add(btnResetFilters);
+            panelSearch.Controls.Add(cmbGenre);
+            panelSearch.Controls.Add(txtSearch);
+            panelSearch.Dock = DockStyle.Top;
+            panelSearch.Location = new Point(3, 3);
+            panelSearch.Name = "panelSearch";
+            panelSearch.Padding = new Padding(5);
+            panelSearch.Size = new Size(1168, 50);
+            panelSearch.TabIndex = 1;
+            // 
+            // rbCardView
+            // 
+            rbCardView.AutoSize = true;
+            rbCardView.Font = new Font("Segoe UI", 9F);
+            rbCardView.Location = new Point(1064, 12);
+            rbCardView.Name = "rbCardView";
+            rbCardView.Size = new Size(86, 24);
+            rbCardView.TabIndex = 3;
+            rbCardView.TabStop = true;
+            rbCardView.Text = "Витрина";
+            rbCardView.UseVisualStyleBackColor = true;
+            rbCardView.CheckedChanged += rbCardView_CheckedChanged;
+            // 
+            // rbTableView
+            // 
+            rbTableView.AutoSize = true;
+            rbTableView.Font = new Font("Segoe UI", 9F);
+            rbTableView.Location = new Point(902, 12);
+            rbTableView.Name = "rbTableView";
+            rbTableView.Size = new Size(86, 24);
+            rbTableView.TabIndex = 3;
+            rbTableView.TabStop = true;
+            rbTableView.Text = "Таблица";
+            rbTableView.UseVisualStyleBackColor = true;
+            rbTableView.CheckedChanged += rbTableView_CheckedChanged;
+            // 
+            // btnResetFilters
+            // 
+            btnResetFilters.Location = new Point(550, 10);
+            btnResetFilters.Name = "btnResetFilters";
+            btnResetFilters.Size = new Size(100, 28);
+            btnResetFilters.TabIndex = 2;
+            btnResetFilters.Text = "Сбросить";
+            btnResetFilters.UseVisualStyleBackColor = true;
+            btnResetFilters.Click += btnResetFilters_Click;
+            // 
+            // cmbGenre
+            // 
+            cmbGenre.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbGenre.FormattingEnabled = true;
+            cmbGenre.Location = new Point(366, 10);
+            cmbGenre.Name = "cmbGenre";
+            cmbGenre.Size = new Size(174, 27);
+            cmbGenre.TabIndex = 1;
+            cmbGenre.SelectedIndexChanged += cmbGenre_SelectedIndexChanged;
+            // 
+            // txtSearch
+            // 
+            txtSearch.Location = new Point(3, 10);
+            txtSearch.Name = "txtSearch";
+            txtSearch.PlaceholderText = "Введите название или автор...";
+            txtSearch.Size = new Size(357, 26);
+            txtSearch.TabIndex = 0;
+            txtSearch.TextChanged += txtSearch_TextChanged;
             // 
             // tabControlMain
             // 
@@ -707,6 +711,7 @@
             // 
             // tabPageOrderHistory
             // 
+            tabPageOrderHistory.Controls.Add(btnReturnOrder);
             tabPageOrderHistory.Controls.Add(btnOpenInvoice);
             tabPageOrderHistory.Controls.Add(btnResetOrderDate);
             tabPageOrderHistory.Controls.Add(btnFilterOrderDate);
@@ -720,6 +725,16 @@
             tabPageOrderHistory.TabIndex = 3;
             tabPageOrderHistory.Text = "История заказов";
             tabPageOrderHistory.UseVisualStyleBackColor = true;
+            // 
+            // btnReturnOrder
+            // 
+            btnReturnOrder.Location = new Point(655, 150);
+            btnReturnOrder.Name = "btnReturnOrder";
+            btnReturnOrder.Size = new Size(189, 28);
+            btnReturnOrder.TabIndex = 5;
+            btnReturnOrder.Text = "Оформить возврат";
+            btnReturnOrder.UseVisualStyleBackColor = true;
+            btnReturnOrder.Click += btnReturnOrder_Click;
             // 
             // btnOpenInvoice
             // 
@@ -823,6 +838,7 @@
             dgvOrderHistory.Size = new Size(1168, 486);
             dgvOrderHistory.TabIndex = 0;
             dgvOrderHistory.CellDoubleClick += dgvOrderHistory_CellDoubleClick;
+            dgvOrderHistory.CellFormatting += dgvOrderHistory_CellFormatting;
             // 
             // colOrderId
             // 
@@ -900,6 +916,12 @@
             menuAdminPanel.Visible = false;
             menuAdminPanel.Click += menuAdminPanel_Click;
             // 
+            // notifyIconWishList
+            // 
+            notifyIconWishList.BalloonTipTitle = "Книги из избранного доступны";
+            notifyIconWishList.Icon = (Icon)resources.GetObject("notifyIconWishList.Icon");
+            notifyIconWishList.Text = "notifyIcon1";
+            // 
             // BookStore
             // 
             AutoScaleDimensions = new SizeF(8F, 19F);
@@ -912,11 +934,12 @@
             MinimumSize = new Size(1000, 650);
             Name = "BookStore";
             Text = "BookStore";
+            FormClosing += BookStore_FormClosing;
             Load += Form1_Load;
             panelCatalog.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dgvBooks).EndInit();
             panelSearch.ResumeLayout(false);
             panelSearch.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)dgvBooks).EndInit();
             tabControlMain.ResumeLayout(false);
             tabPageCatalog.ResumeLayout(false);
             panelDetails.ResumeLayout(false);
@@ -1016,5 +1039,7 @@
         private RadioButton rbTableView;
         private RadioButton rbCardView;
         private FlowLayoutPanel flowLayoutPanelBooks;
+        private Button btnReturnOrder;
+        private NotifyIcon notifyIconWishList;
     }
 }

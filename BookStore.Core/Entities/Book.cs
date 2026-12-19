@@ -31,6 +31,14 @@ namespace BookStore.Core.Entities
             return true;
         }
 
+        public void IncreaseStock(int quantity)
+        {
+            if (quantity <= 0)
+                return;
+
+            Remaining += quantity;
+        }
+
         public override string ToString()
         {
             return $"{Id}. Название: {Name} Автор: {Author} Цена: {Price}";

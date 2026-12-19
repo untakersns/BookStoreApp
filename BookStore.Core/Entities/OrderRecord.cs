@@ -1,9 +1,16 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace BookStore.Core.Entities
 {
+    public enum OrderStatus
+    {
+        Completed,
+        Returned
+    }
+
     public class OrderRecord
     {
         public string OrderId { get; private set; }
@@ -12,11 +19,9 @@ namespace BookStore.Core.Entities
         public string ItemsSummary { get; private set; }
         public decimal FinalAmount { get; private set; }
         public string InvoiceText { get; private set; }
-
-        
         public string ItemsData { get; private set; }
-        
-        
+        public OrderStatus Status { get; private set; }
+
         public OrderRecord(
             string orderId,
             string customerPhone,
@@ -24,7 +29,8 @@ namespace BookStore.Core.Entities
             string itemsSummary,
             decimal finalAmount,
             string invoiceText,
-            string itemsData = "")
+            string itemsData = "",
+            OrderStatus status = OrderStatus.Completed)
         {
             OrderId = orderId;
             CustomerPhone = customerPhone;
@@ -32,8 +38,13 @@ namespace BookStore.Core.Entities
             ItemsSummary = itemsSummary;
             FinalAmount = finalAmount;
             InvoiceText = invoiceText;
-
             ItemsData = itemsData;
+            Status = status;
+        }
+
+        public void MarkAsReturned()
+        {
+            Status = OrderStatus.Returned;
         }
     }
 }

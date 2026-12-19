@@ -30,6 +30,7 @@ namespace BookStore.Core.Logic
                 record.FinalAmount.ToString(
                     CultureInfo.InvariantCulture),
                 record.ItemsData,
+                record.Status,
                 invoiceText);
 
             File.AppendAllText(
@@ -48,7 +49,7 @@ namespace BookStore.Core.Logic
 
             foreach (string line in lines)
             {
-                string[] fields = line.Split(';', 7);
+                string[] fields = line.Split(';', 8);
 
                 if (fields.Length < 6)
                     continue;
@@ -75,8 +76,17 @@ namespace BookStore.Core.Logic
 
                 string itemsData = "";
                 string invoiceField;
+                OrderStatus status = OrderStatus.Completed;
 
-                if (fields.Length == 7)
+                if (fields.Length == 8)
+                {
+                    itemsData = fields[5];
+
+                    Enum.TryParse(fields[6], out status);
+
+                    invoiceField = fields[7];
+                }
+                else if (fields.Length == 7)
                 {
                     itemsData = fields[5];
                     invoiceField = fields[6];
@@ -96,7 +106,8 @@ namespace BookStore.Core.Logic
                     fields[3],
                     finalAmount,
                     invoiceText,
-                    itemsData);
+                    itemsData,
+                    status);
 
                 orders.Add(record);
             }
@@ -109,6 +120,7 @@ namespace BookStore.Core.Logic
         public decimal GetTotalSpentByPhone(string phone)
         {
             return GetOrdersByPhone(phone)
+                .Where(order => order.Status == OrderStatus.Completed)
                 .Sum(order => order.FinalAmount);
         }
 
@@ -123,7 +135,7 @@ namespace BookStore.Core.Logic
 
             foreach (string line in lines)
             {
-                string[] fields = line.Split(';', 7);
+                string[] fields = line.Split(';', 8);
 
                 if (fields.Length < 6)
                     continue;
@@ -144,8 +156,17 @@ namespace BookStore.Core.Logic
 
                 string itemsData = "";
                 string invoiceField;
+                OrderStatus status = OrderStatus.Completed;
 
-                if (fields.Length == 7)
+                if (fields.Length == 8)
+                {
+                    itemsData = fields[5];
+
+                    Enum.TryParse(fields[6], out status);
+
+                    invoiceField = fields[7];
+                }
+                else if (fields.Length == 7)
                 {
                     itemsData = fields[5];
                     invoiceField = fields[6];
@@ -165,7 +186,8 @@ namespace BookStore.Core.Logic
                     fields[3],
                     finalAmount,
                     invoiceText,
-                    itemsData);
+                    itemsData,
+                    status);
 
                 orders.Add(record);
             }
@@ -174,6 +196,43 @@ namespace BookStore.Core.Logic
                 .OrderByDescending(order => order.OrderDate)
                 .ToList();
         }
-        
+
+        public void UpdateOrder(OrderRecord updatedOrder)
+        {
+            List<OrderRecord> orders = GetAllOrders();
+
+            int index = orders.FindIndex(
+                order => order.OrderId == updatedOrder.OrderId);
+
+            if (index == -1)
+                return;
+
+            orders[index] = updatedOrder;
+
+            List<string> lines = [];
+
+            foreach (OrderRecord order in orders)
+            {
+                string invoiceText = order.InvoiceText
+                    .Replace("\r\n", "\n")
+                    .Replace("\n", "|");
+
+                string line = string.Join(";",
+                    order.OrderId,
+                    order.CustomerPhone,
+                    order.OrderDate.ToString(
+                        "O", CultureInfo.InvariantCulture),
+                    order.ItemsSummary,
+                    order.FinalAmount.ToString(
+                        CultureInfo.InvariantCulture),
+                    order.ItemsData,
+                    order.Status,
+                    invoiceText);
+
+                lines.Add(line);
+            }
+
+            File.WriteAllLines(FilePath, lines);
+        }
     }
 }
