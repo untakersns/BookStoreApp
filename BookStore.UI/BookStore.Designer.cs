@@ -301,6 +301,7 @@
             tabControlMain.SelectedIndex = 0;
             tabControlMain.Size = new Size(1182, 705);
             tabControlMain.TabIndex = 0;
+            tabControlMain.DrawItem += tabControlMain_DrawItem;
             // 
             // tabPageCatalog
             // 

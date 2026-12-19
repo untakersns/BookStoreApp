@@ -38,6 +38,8 @@ namespace BookStore.UI
         private readonly FileUserRepository userRepository = new("Files/users.txt");
         private readonly OrderReturnService returnService;
 
+        private bool hasAvailableWishListBooks;
+
         public BookStore()
         {
             InitializeComponent();
@@ -79,6 +81,8 @@ namespace BookStore.UI
             {
                 column.SortMode = DataGridViewColumnSortMode.Programmatic;
             }
+
+            tabControlMain.DrawMode = TabDrawMode.OwnerDrawFixed;
         }
         private void Form1_Load(object sender, EventArgs e)
         {
@@ -501,6 +505,9 @@ namespace BookStore.UI
 
             notifyIconWishList.Visible = false;
 
+            hasAvailableWishListBooks = false;
+            tabControlMain.Invalidate();
+
             LoadWishList();
             LoadOrderHistory();
             UpdateUserMenu();
@@ -582,6 +589,8 @@ namespace BookStore.UI
         {
             bool hasAvailableBooks = wishList.Books
                 .Any(book => book.Remaining > 0);
+
+
 
             tabWishList.Text = hasAvailableBooks
                 ? "Избранное • Есть в наличии!"
@@ -1001,6 +1010,9 @@ namespace BookStore.UI
             if (availableBooks.Count == 0)
                 return;
 
+            hasAvailableWishListBooks = availableBooks.Count > 0;
+            tabControlMain.Invalidate();
+
             string bookNames = string.Join(
                 Environment.NewLine,
                 availableBooks.Select(book => $"• {book.Name}"));
@@ -1051,6 +1063,34 @@ namespace BookStore.UI
             LoadOrderHistory();
 
             FilterBooks();
+        }
+
+        private void tabControlMain_DrawItem(object sender, DrawItemEventArgs e)
+        {
+            TabPage page = tabControlMain.TabPages[e.Index];
+
+            Rectangle bounds = e.Bounds;
+
+            bool highlight =
+                page == tabWishList &&
+                hasAvailableWishListBooks;
+
+            Color backgroundColor = highlight
+                ? Color.Yellow
+                : SystemColors.Control;
+
+            using SolidBrush brush = new(backgroundColor);
+
+            e.Graphics.FillRectangle(brush, bounds);
+
+            TextRenderer.DrawText(
+                e.Graphics,
+                page.Text,
+                tabControlMain.Font,
+                bounds,
+                SystemColors.ControlText,
+                TextFormatFlags.HorizontalCenter |
+                TextFormatFlags.VerticalCenter);
         }
     }
 }
