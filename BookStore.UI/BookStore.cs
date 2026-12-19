@@ -99,8 +99,16 @@ namespace BookStore.UI
             string cardsPath = Path.Combine(
                 AppContext.BaseDirectory, "Files", "salesCards.txt");
 
+            if (!File.Exists(cardsPath))
+                File.Create(Path.Combine(
+                AppContext.BaseDirectory, "Files", "salesCards.txt"));
+
             string couponsPath = Path.Combine(
                 AppContext.BaseDirectory, "Files", "coupons.txt");
+
+            if (!File.Exists(cardsPath))
+                File.Create(Path.Combine(
+                AppContext.BaseDirectory, "Files", "coupons.txt"));
 
             cardStore = new FileCardStore(cardsPath);
             cardStore.FillCards();
