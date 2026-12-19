@@ -13,7 +13,7 @@ namespace BookStore.Core.Services
 
         public List<OrderRecord> GenerateReport(DateTime from, DateTime to)
         {
-            return orderRepository.GetAllOrders()
+            return OrderRepository.GetAllOrders()
                 .Where(order =>
                     order.OrderDate.Date >= from.Date &&
                     order.OrderDate.Date <= to.Date)
