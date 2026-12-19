@@ -97,6 +97,8 @@ namespace BookStore.Core.Logic
 
         public void FillCards()
         {
+            salesCards.Clear();
+
             var lines = File.ReadAllLines(FilePath)
                 .Where(line => !string.IsNullOrWhiteSpace(line));
 
@@ -140,6 +142,9 @@ namespace BookStore.Core.Logic
 
         public void FillCoupons()
         {
+            amountCoupons.Clear();
+            percentCoupons.Clear();
+
             var lines = File.ReadAllLines(FilePath)
                 .Where(line => !string.IsNullOrWhiteSpace(line));
 

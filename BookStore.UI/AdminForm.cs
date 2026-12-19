@@ -23,6 +23,9 @@ namespace BookStore.UI
 
         private readonly ReportExportService reportExportService;
         private readonly FileOrderRepository orderRepository = new("Files/orders.txt");
+        private readonly BackupService _backupService;
+
+        public event Action? BackupRestored;
 
         public AdminForm(
             FileLoadCatalog loader,
@@ -37,6 +40,10 @@ namespace BookStore.UI
             _orderRepository = orderRepository;
             _books = books;
             reportExportService = new(_orderRepository);
+            _backupService = new BackupService(
+                Path.Combine(
+                    AppContext.BaseDirectory,
+                    "Files"));
         }
 
         private void AdminForm_Load(object sender, EventArgs e)
@@ -352,6 +359,96 @@ namespace BookStore.UI
             MessageBox.Show(
                 "Отчёт успешно экспортирован!",
                 "Экспорт завершён",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
+
+        private void btnCreateBackup_Click(object sender, EventArgs e)
+        {
+            using SaveFileDialog saveFileDialog = new()
+            {
+                Filter = "ZIP-архив (*.zip)|*.zip",
+                Title = "Создание резервной копии",
+                FileName = $"BookStore_Backup_{DateTime.Now:yyyy-MM-dd}.zip",
+                DefaultExt = "zip",
+                AddExtension = true
+            };
+
+            if (saveFileDialog.ShowDialog() != DialogResult.OK)
+                return;
+
+            try
+            {
+                _backupService.CreateBackup(saveFileDialog.FileName);
+
+                MessageBox.Show(
+                    "Резервная копия успешно создана!",
+                    "Резервное копирование",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Не удалось создать резервную копию:\n{ex.Message}",
+                    "Ошибка",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnRestoreBackup_Click(object sender, EventArgs e)
+        {
+            DialogResult confirmation = MessageBox.Show(
+                "Восстановление резервной копии полностью заменит текущие данные магазина.\n\n" +
+                "Вы действительно хотите продолжить?",
+                "Подтверждение восстановления",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+
+            if (confirmation != DialogResult.Yes)
+                return;
+
+            using OpenFileDialog openFileDialog = new()
+            {
+                Filter = "ZIP-архив (*.zip)|*.zip",
+                Title = "Выберите резервную копию"
+            };
+
+            if (openFileDialog.ShowDialog() != DialogResult.OK)
+                return;
+
+            bool success = _backupService.RestoreBackup(
+                openFileDialog.FileName);
+
+
+            if (!success)
+            {
+                MessageBox.Show(
+                    "Не удалось восстановить резервную копию. " +
+                    "Возможно, архив повреждён или не содержит необходимых файлов.",
+                    "Ошибка восстановления",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+
+                return;
+            }
+
+            _books.Clear();
+            _books.AddRange(_loader.LoadAll());
+
+            cbStockBook.DataSource = null;
+            cbStockBook.DataSource = _books;
+            cbStockBook.DisplayMember = nameof(Book.Name);
+            cbStockBook.ValueMember = nameof(Book.Id);
+
+            UpdateAnalytics();
+
+            BackupRestored?.Invoke();
+
+            MessageBox.Show(
+                "Резервная копия успешно восстановлена!",
+                "Восстановление завершено",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
         }

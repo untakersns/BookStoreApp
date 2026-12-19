@@ -517,6 +517,8 @@ namespace BookStore.UI
                 orderRepository,
                 books);
 
+            adminForm.BackupRestored += RefreshDataAfterRestore;
+
             adminForm.ShowDialog(this);
 
             books = loader.LoadAll()
@@ -1018,6 +1020,37 @@ namespace BookStore.UI
         private void BookStore_FormClosing(object sender, FormClosingEventArgs e)
         {
             notifyIconWishList.Visible = false;
+        }
+
+        private void RefreshDataAfterRestore()
+        {
+            books.Clear();
+            books.AddRange(loader.LoadAll()
+                .OrderBy(book => book.Remaining == 0));
+
+            booksBindingSource.ResetBindings(false);
+
+            cardStore.FillCards();
+
+            couponStore.FillCoupons();
+
+            cmbGenre.Items.Clear();
+            cmbGenre.Items.Add("Все жанры");
+
+            foreach (string genre in books
+                .Select(book => book.Genre)
+                .Distinct()
+                .OrderBy(genre => genre))
+            {
+                cmbGenre.Items.Add(genre);
+            }
+
+            cmbGenre.SelectedIndex = 0;
+
+            LoadWishList();
+            LoadOrderHistory();
+
+            FilterBooks();
         }
     }
 }

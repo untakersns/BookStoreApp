@@ -28,14 +28,17 @@
         /// </summary>
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea5 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
-            System.Windows.Forms.DataVisualization.Charting.Legend legend5 = new System.Windows.Forms.DataVisualization.Charting.Legend();
-            System.Windows.Forms.DataVisualization.Charting.Series series5 = new System.Windows.Forms.DataVisualization.Charting.Series();
-            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea6 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
-            System.Windows.Forms.DataVisualization.Charting.Legend legend6 = new System.Windows.Forms.DataVisualization.Charting.Legend();
-            System.Windows.Forms.DataVisualization.Charting.Series series6 = new System.Windows.Forms.DataVisualization.Charting.Series();
+            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea1 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
+            System.Windows.Forms.DataVisualization.Charting.Legend legend1 = new System.Windows.Forms.DataVisualization.Charting.Legend();
+            System.Windows.Forms.DataVisualization.Charting.Series series1 = new System.Windows.Forms.DataVisualization.Charting.Series();
+            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea2 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
+            System.Windows.Forms.DataVisualization.Charting.Legend legend2 = new System.Windows.Forms.DataVisualization.Charting.Legend();
+            System.Windows.Forms.DataVisualization.Charting.Series series2 = new System.Windows.Forms.DataVisualization.Charting.Series();
             tabControlAdmin = new TabControl();
             tabPageManagement = new TabPage();
+            groupBoxBackup = new GroupBox();
+            btnRestoreBackup = new Button();
+            btnCreateBackup = new Button();
             gbCoupons = new GroupBox();
             btnGenerateCouponCode = new Button();
             btnAddCoupon = new Button();
@@ -86,6 +89,7 @@
             lblMaxOrderAmount = new Label();
             tabControlAdmin.SuspendLayout();
             tabPageManagement.SuspendLayout();
+            groupBoxBackup.SuspendLayout();
             gbCoupons.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)nudCouponValue).BeginInit();
             gbBookStock.SuspendLayout();
@@ -118,6 +122,7 @@
             // 
             // tabPageManagement
             // 
+            tabPageManagement.Controls.Add(groupBoxBackup);
             tabPageManagement.Controls.Add(gbCoupons);
             tabPageManagement.Controls.Add(gbBookStock);
             tabPageManagement.Controls.Add(gbAddBook);
@@ -128,6 +133,37 @@
             tabPageManagement.TabIndex = 0;
             tabPageManagement.Text = "Управление каталогом и купонами";
             tabPageManagement.UseVisualStyleBackColor = true;
+            // 
+            // groupBoxBackup
+            // 
+            groupBoxBackup.Controls.Add(btnRestoreBackup);
+            groupBoxBackup.Controls.Add(btnCreateBackup);
+            groupBoxBackup.Location = new Point(666, 354);
+            groupBoxBackup.Name = "groupBoxBackup";
+            groupBoxBackup.Size = new Size(302, 215);
+            groupBoxBackup.TabIndex = 9;
+            groupBoxBackup.TabStop = false;
+            groupBoxBackup.Text = "Резервное копирование";
+            // 
+            // btnRestoreBackup
+            // 
+            btnRestoreBackup.Location = new Point(36, 107);
+            btnRestoreBackup.Name = "btnRestoreBackup";
+            btnRestoreBackup.Size = new Size(236, 45);
+            btnRestoreBackup.TabIndex = 0;
+            btnRestoreBackup.Text = "Восстановить из копии";
+            btnRestoreBackup.UseVisualStyleBackColor = true;
+            btnRestoreBackup.Click += btnRestoreBackup_Click;
+            // 
+            // btnCreateBackup
+            // 
+            btnCreateBackup.Location = new Point(36, 45);
+            btnCreateBackup.Name = "btnCreateBackup";
+            btnCreateBackup.Size = new Size(236, 43);
+            btnCreateBackup.TabIndex = 0;
+            btnCreateBackup.Text = "Создать резервную копию(ZIP)";
+            btnCreateBackup.UseVisualStyleBackColor = true;
+            btnCreateBackup.Click += btnCreateBackup_Click;
             // 
             // gbCoupons
             // 
@@ -141,14 +177,14 @@
             gbCoupons.Controls.Add(label7);
             gbCoupons.Location = new Point(260, 354);
             gbCoupons.Name = "gbCoupons";
-            gbCoupons.Size = new Size(705, 215);
+            gbCoupons.Size = new Size(400, 215);
             gbCoupons.TabIndex = 8;
             gbCoupons.TabStop = false;
             gbCoupons.Text = "Создание купонов";
             // 
             // btnGenerateCouponCode
             // 
-            btnGenerateCouponCode.Location = new Point(303, 47);
+            btnGenerateCouponCode.Location = new Point(216, 47);
             btnGenerateCouponCode.Name = "btnGenerateCouponCode";
             btnGenerateCouponCode.Size = new Size(164, 26);
             btnGenerateCouponCode.TabIndex = 6;
@@ -158,7 +194,7 @@
             // 
             // btnAddCoupon
             // 
-            btnAddCoupon.Location = new Point(154, 149);
+            btnAddCoupon.Location = new Point(95, 149);
             btnAddCoupon.Name = "btnAddCoupon";
             btnAddCoupon.Size = new Size(223, 45);
             btnAddCoupon.TabIndex = 5;
@@ -169,11 +205,11 @@
             // nudCouponValue
             // 
             nudCouponValue.DecimalPlaces = 2;
-            nudCouponValue.Location = new Point(303, 107);
+            nudCouponValue.Location = new Point(216, 108);
             nudCouponValue.Maximum = new decimal(new int[] { 1000000, 0, 0, 0 });
             nudCouponValue.Minimum = new decimal(new int[] { 1, 0, 0, 131072 });
             nudCouponValue.Name = "nudCouponValue";
-            nudCouponValue.Size = new Size(223, 26);
+            nudCouponValue.Size = new Size(164, 26);
             nudCouponValue.TabIndex = 4;
             nudCouponValue.Value = new decimal(new int[] { 1, 0, 0, 131072 });
             // 
@@ -207,7 +243,7 @@
             // label9
             // 
             label9.AutoSize = true;
-            label9.Location = new Point(303, 85);
+            label9.Location = new Point(216, 85);
             label9.Name = "label9";
             label9.Size = new Size(111, 20);
             label9.TabIndex = 0;
@@ -475,33 +511,33 @@
             // 
             // chartTopBooks
             // 
-            chartArea5.Name = "ChartArea1";
-            chartTopBooks.ChartAreas.Add(chartArea5);
-            legend5.Name = "Legend1";
-            chartTopBooks.Legends.Add(legend5);
+            chartArea1.Name = "ChartArea1";
+            chartTopBooks.ChartAreas.Add(chartArea1);
+            legend1.Name = "Legend1";
+            chartTopBooks.Legends.Add(legend1);
             chartTopBooks.Location = new Point(481, 183);
             chartTopBooks.Name = "chartTopBooks";
-            series5.ChartArea = "ChartArea1";
-            series5.Legend = "Legend1";
-            series5.Name = "Series1";
-            chartTopBooks.Series.Add(series5);
+            series1.ChartArea = "ChartArea1";
+            series1.Legend = "Legend1";
+            series1.Name = "Series1";
+            chartTopBooks.Series.Add(series1);
             chartTopBooks.Size = new Size(484, 359);
             chartTopBooks.TabIndex = 2;
             chartTopBooks.Text = "chart1";
             // 
             // chartGenreSales
             // 
-            chartArea6.Name = "ChartArea1";
-            chartGenreSales.ChartAreas.Add(chartArea6);
-            legend6.Name = "Legend1";
-            chartGenreSales.Legends.Add(legend6);
+            chartArea2.Name = "ChartArea1";
+            chartGenreSales.ChartAreas.Add(chartArea2);
+            legend2.Name = "Legend1";
+            chartGenreSales.Legends.Add(legend2);
             chartGenreSales.Location = new Point(3, 183);
             chartGenreSales.Name = "chartGenreSales";
-            series6.ChartArea = "ChartArea1";
-            series6.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Pie;
-            series6.Legend = "Legend1";
-            series6.Name = "Series1";
-            chartGenreSales.Series.Add(series6);
+            series2.ChartArea = "ChartArea1";
+            series2.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Pie;
+            series2.Legend = "Legend1";
+            series2.Name = "Series1";
+            chartGenreSales.Series.Add(series2);
             chartGenreSales.Size = new Size(472, 359);
             chartGenreSales.TabIndex = 2;
             chartGenreSales.Text = "chart1";
@@ -647,6 +683,7 @@
             Load += AdminForm_Load;
             tabControlAdmin.ResumeLayout(false);
             tabPageManagement.ResumeLayout(false);
+            groupBoxBackup.ResumeLayout(false);
             gbCoupons.ResumeLayout(false);
             gbCoupons.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)nudCouponValue).EndInit();
@@ -727,5 +764,8 @@
         private DateTimePicker dtpStartDate;
         private DateTimePicker dtpEndDate;
         private Button btnExportReport;
+        private GroupBox groupBoxBackup;
+        private Button btnRestoreBackup;
+        private Button btnCreateBackup;
     }
 }
