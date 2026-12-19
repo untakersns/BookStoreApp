@@ -39,6 +39,7 @@ namespace BookStore.UI
         private readonly OrderReturnService returnService;
 
         private bool hasAvailableWishListBooks;
+        private readonly HashSet<int> newlyAvailableBookIds = [];
 
         public BookStore()
         {
@@ -533,6 +534,7 @@ namespace BookStore.UI
                 books);
 
             adminForm.BackupRestored += RefreshDataAfterRestore;
+            adminForm.BookStockUpdated += OnBookStockUpdated;
 
             adminForm.ShowDialog(this);
 
@@ -1012,13 +1014,15 @@ namespace BookStore.UI
                 return;
 
             List<Book> availableBooks = wishList.Books
-                .Where(book => book.Remaining > 0)
+                .Where(book =>
+                    book.Remaining > 0 &&
+                    newlyAvailableBookIds.Contains(book.Id))
                 .ToList();
 
             if (availableBooks.Count == 0)
                 return;
 
-            hasAvailableWishListBooks = availableBooks.Count > 0;
+            hasAvailableWishListBooks = true;
             tabControlMain.Invalidate();
 
             string bookNames = string.Join(
@@ -1026,7 +1030,7 @@ namespace BookStore.UI
                 availableBooks.Select(book => $"• {book.Name}"));
 
             notifyIconWishList.BalloonTipTitle =
-                "Книги из избранного доступны";
+                "Книги из избранного снова доступны";
 
             notifyIconWishList.BalloonTipText =
                 bookNames.Length > 250
@@ -1035,6 +1039,10 @@ namespace BookStore.UI
 
             notifyIconWishList.Visible = true;
             notifyIconWishList.ShowBalloonTip(5000);
+
+            // Убираем обработанные книги
+            foreach (Book book in availableBooks)
+                newlyAvailableBookIds.Remove(book.Id);
         }
 
         private void BookStore_FormClosing(object sender, FormClosingEventArgs e)
@@ -1071,6 +1079,22 @@ namespace BookStore.UI
             LoadOrderHistory();
 
             FilterBooks();
+        }
+
+        private void OnBookStockUpdated(Book book)
+        {
+            newlyAvailableBookIds.Add(book.Id);
+
+            if (_currentUser?.Role != UserRole.Customer)
+                return;
+
+            if (!wishList.Contains(book.Id))
+                return;
+
+            hasAvailableWishListBooks = true;
+            tabControlMain.Invalidate();
+
+            CheckWishListAvailability();
         }
 
         private void tabControlMain_DrawItem(object sender, DrawItemEventArgs e)

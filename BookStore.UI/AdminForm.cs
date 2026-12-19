@@ -26,6 +26,7 @@ namespace BookStore.UI
         private readonly BackupService _backupService;
 
         public event Action? BackupRestored;
+        public event Action<Book>? BookStockUpdated;
 
         public AdminForm(
             FileLoadCatalog loader,
@@ -69,9 +70,17 @@ namespace BookStore.UI
 
             int quantity = (int)nudBookStock.Value;
 
+            int previousRemaining = selectedBook.Remaining;
+
             selectedBook.Remaining += quantity;
 
             _loader.SaveBooks(_books);
+
+            // Проверяем, стала ли книга доступна после пополнения
+            if (previousRemaining == 0 && selectedBook.Remaining > 0)
+            {
+                BookStockUpdated?.Invoke(selectedBook);
+            }
 
             MessageBox.Show(
                 $"Остаток книги «{selectedBook.Name}» пополнен на {quantity} шт.");
